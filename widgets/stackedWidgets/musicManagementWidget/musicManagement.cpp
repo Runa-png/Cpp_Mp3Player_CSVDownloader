@@ -4,6 +4,8 @@
 #include <QShowEvent>
 #include <QScrollArea>
 
+#include <vector>
+
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagement.h"
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementWidgets/songItem.h"
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementFunctions/pullMusicFiles.h"
@@ -11,6 +13,8 @@
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementWidgets/configurableSongItem.h"
 
 musicManagement::musicManagement() : QWidget() {
+  shownSongWidgets; // std::vector<QWidget*>
+  
   topLayout = new QVBoxLayout(this);
   topLayout->setContentsMargins(0,0,0,0);
 
@@ -18,6 +22,8 @@ musicManagement::musicManagement() : QWidget() {
 
   QWidget* scrollableAreaWidget = new QWidget();
   scrollableAreaLayout = new QVBoxLayout(scrollableAreaWidget);
+
+  scrollableAreaLayout->setAlignment(Qt::AlignTop);
 
   scrollableArea->setWidgetResizable(true);
   scrollableArea->setWidget(scrollableAreaWidget);
@@ -34,10 +40,19 @@ void musicManagement::findSongs() {
   std::vector<std::map<std::string, std::string>> songs = musicFunctions.findSongs();
 
   for (std::map<std::string, std::string>& song : songs) { // Each songs data is stored in a map
-    scrollableAreaLayout->addWidget(new configurableSongItem(song, 100));
+    configurableSongItem* configurableSongWidget = new configurableSongItem(song, 100);
+    scrollableAreaLayout->addWidget(configurableSongWidget);
+    shownSongWidgets.push_back(configurableSongWidget);
+  }
+}
+
+void musicManagement::clearWidgets() {
+  for (configurableSongItem* song : shownSongWidgets) {
+    song->deleteLater();
   }
 }
 
 void musicManagement::showEvent(QShowEvent* event) {
+  clearWidgets();
   findSongs();
 }

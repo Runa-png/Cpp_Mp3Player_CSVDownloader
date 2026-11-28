@@ -4,7 +4,7 @@ from yt_dlp import YoutubeDL
 from fuzzywuzzy import fuzz
 from math import floor
 
-def main(songData):
+def main(songData):  
   songDataJson = json.loads(songData)
   functionObject = songInformation(songDataJson)
   
@@ -40,11 +40,11 @@ class songInformation:
     self.songData = newList
   
   def sortResults(self, songData: dict, responseData: list):
-    for response in responseData: # Iterate over each reponse from yt-dlp
+    for response in responseData: # Iterate over each response from yt-dlp
       data = response.get("entries", [])
 
       if not data: # No audio response
-        return None
+        continue # Skip this iteration in the loop, honestly i don't know how there can be one missing entry
       
       ratioData = []
       for instance in data: # Each result the search found
@@ -85,12 +85,12 @@ class songInformation:
 
         topChoice = self.sortResults(songData, urlResult)
 
-        songData["url"] = "https://www.youtube.com/watch?v=" + topChoice["id"]
-        songData["ratio"] = topChoice["ratio"]
-        songData["selectedName"] = songData["Song"]
+        if topChoice:
+          songData["url"] = "https://www.youtube.com/watch?v=" + topChoice["id"]
+          songData["ratio"] = topChoice["ratio"]
+          songData["selectedName"] = songData["Song"]
 
         print(json.dumps(songData), flush=1)
-
 
 if __name__ == "__main__":
   if len(sys.argv) > 1:

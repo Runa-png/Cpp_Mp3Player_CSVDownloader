@@ -6,7 +6,7 @@ from urllib.parse import urlparse, parse_qs
 from shutil import move
 from pathlib import Path
 
-def main(songData: list):
+def main(songData: list):  
   songDataClass = songDataDownload(songData)
   
   return
