@@ -70,8 +70,8 @@ topWidget::topWidget(middleRightWidget* middleRightWidgetPointer) : QWidget() {
   QAction* downloadMusicSelected = musicMenu->addAction("Download Music");
   QAction* manageMusicSelected = musicMenu->addAction("Manage Music");
 
-  connect(downloadMusicSelected, &QAction::triggered, this, [this, middleRightWidgetPointer]() {middleRightWidgetPointer->stackedWidget->setCurrentIndex(0);});
-  connect(manageMusicSelected, &QAction::triggered, this, [this, middleRightWidgetPointer]() {middleRightWidgetPointer->stackedWidget->setCurrentIndex(1);});
+  connect(downloadMusicSelected, &QAction::triggered, this, [this, middleRightWidgetPointer]() {middleRightWidgetPointer->stackedWidget->setCurrentIndex(0);}); // Download Music
+  connect(manageMusicSelected, &QAction::triggered, this, [this, middleRightWidgetPointer]() {middleRightWidgetPointer->stackedWidget->setCurrentIndex(1);}); // Manage Music
 
   musicToolButton->setMenu(musicMenu);
 
@@ -86,7 +86,8 @@ topWidget::topWidget(middleRightWidget* middleRightWidgetPointer) : QWidget() {
   QAction* clearPlaylist = playerMenu->addAction("Clear");
 
   playerToolButton->setMenu(playerMenu);
-  
+
+  // Add Widgets
   toolbar->addWidget(musicToolButton);
   toolbar->addWidget(playerToolButton);
 

@@ -81,7 +81,7 @@ class songDataDownload:
     for song in self.allSongData:      
       songName = song["Song"].replace(" ", "^") # A placeholder for spaces in song names
       albumName = song["Album"].replace(" ", "^") # A placeholder for spaces in album names
-      fileName = songName + "¬" + albumName
+      fileName = songName + "*" + albumName
 
       # If the path already exists, do not allow the download
       if self.checkFileExists(f"{self.PROJECT_ROOT}/appData/music/{fileName}.mp3"):
