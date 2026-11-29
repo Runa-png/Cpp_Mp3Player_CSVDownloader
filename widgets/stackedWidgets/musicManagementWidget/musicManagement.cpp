@@ -40,7 +40,7 @@ void musicManagement::findSongs() {
   std::vector<std::map<std::string, std::string>> songs = musicFunctions.findSongs();
 
   for (std::map<std::string, std::string>& song : songs) { // Each songs data is stored in a map
-    configurableSongItem* configurableSongWidget = new configurableSongItem(song, 100);
+    configurableSongItem* configurableSongWidget = new configurableSongItem(song, 100, shownSongWidgets.size());
     scrollableAreaLayout->addWidget(configurableSongWidget);
     shownSongWidgets.push_back(configurableSongWidget);
   }

@@ -145,6 +145,9 @@
               qt6.qtwayland
               qtcreator
 
+              # Mp3 art extraction
+              taglib
+
               # Python
               pythonEnv
 

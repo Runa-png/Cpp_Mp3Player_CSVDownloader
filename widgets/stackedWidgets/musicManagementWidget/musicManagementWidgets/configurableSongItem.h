@@ -7,5 +7,5 @@
 
 class configurableSongItem : public QWidget {
   public:
-    configurableSongItem(std::map<std::string,std::string>, int);
+    configurableSongItem(std::map<std::string,std::string>, int, int);
 };

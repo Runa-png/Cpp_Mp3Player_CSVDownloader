@@ -11,6 +11,8 @@ set(CMAKE_AUTOMOC ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
 find_package(SQLite3 REQUIRED)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(TAGLIB REQUIRED IMPORTED_TARGET taglib)
 
 # Collect source files, excluding the build directory
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS
@@ -44,6 +46,7 @@ target_include_directories(app PRIVATE
 target_link_libraries(app PRIVATE
   Qt6::Widgets
   SQLite3::SQLite3
+  PkgConfig::TAGLIB
 )
 
 target_compile_options(app PRIVATE

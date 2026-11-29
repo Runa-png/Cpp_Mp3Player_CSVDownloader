@@ -42,6 +42,7 @@
 
       pythonEnv = pkgs.python3.withPackages (ps: [
         ps.fuzzywuzzy
+        ps.mutagen
       ]);
 
     in {
@@ -71,6 +72,10 @@
 
           # YouTube JavaScript challenge solving
           deno
+
+          # Mp3 Extraction
+          taglib
+          zlib
 
           # Audio conversion
           ffmpeg
