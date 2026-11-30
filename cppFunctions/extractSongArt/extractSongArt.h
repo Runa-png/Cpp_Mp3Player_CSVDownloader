@@ -2,4 +2,4 @@
 
 #include <string>
 
-QPixmap extractArt(std::string);
+QPixmap extractArt(std::string, int);

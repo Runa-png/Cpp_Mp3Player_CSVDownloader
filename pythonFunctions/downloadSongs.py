@@ -117,9 +117,9 @@ class songDataDownload:
           print(json.dumps(responseData), flush=1)
           continue
 
-        writeAlbumArt = self.writeAlbumArt(mp3Location=f"{self.PROJECT_ROOT}/appData/music/{fileName}.mp3", spotifyTrackId=songData["Spotify Track Id"])
-        if not writeAlbumArt:
-          responseData = {"successful": True, "code": "Was not able to write song album image", "index": song["#"]}
+        writeAlbumArtCode = self.writeAlbumArt(mp3Location=f"{self.PROJECT_ROOT}/appData/music/{fileName}.mp3", spotifyTrackId=song["Spotify Track Id"])
+        if writeAlbumArtCode:
+          responseData = {"successful": True, "code": writeAlbumArtCode, "index": song["#"]}
           print(json.dumps(responseData), flush=1)
           continue
         
@@ -214,7 +214,7 @@ class songDataDownload:
     else:
       return {"success": False, "reason": "There is no database entry, how did a data collision happen?"}
 
-  def writeAlbumArt(mp3Location, spotifyTrackId):
+  def writeAlbumArt(self, mp3Location, spotifyTrackId):
     spotifyUrl = f"https://open.spotify.com/track/{spotifyTrackId}"
 
     response = get(
@@ -223,17 +223,17 @@ class songDataDownload:
     )
 
     if response.status_code != 200:
-      return 
+      return "Response not recieved from spotify"
 
     imageUrl = response.json().get("thumbnail_url")
 
     if not imageUrl:
-      return 
+      return "imageURL does not exist"
 
     imageResponse = get(imageUrl)
 
     if imageResponse.status_code != 200:
-      return 
+      return "No image was fetched from recieved URL"
 
     audio = MP3(mp3Location)
 
@@ -257,7 +257,7 @@ class songDataDownload:
     )
 
     audio.save()
-    return 
+    return ""
 
 if __name__ == "__main__":
   if len(sys.argv) > 1:

@@ -43,6 +43,7 @@
       pythonEnv = pkgs.python3.withPackages (ps: [
         ps.fuzzywuzzy
         ps.mutagen
+        ps.requests
       ]);
 
     in {

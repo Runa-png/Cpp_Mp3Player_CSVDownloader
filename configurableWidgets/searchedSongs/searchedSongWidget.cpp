@@ -44,7 +44,7 @@ searchedSong::searchedSong(int height, QJsonObject songData, downloadWidget* par
 
   // Song Information
   QWidget* songInfoWidget = new QWidget();
-  songInfoWidget->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+  songInfoWidget->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred); // Crush the contents when window is too small
   QVBoxLayout* songInfoLayout = new QVBoxLayout(songInfoWidget);
 
   QLabel* songNameLabel = new QLabel(songData["Song"].toString());
