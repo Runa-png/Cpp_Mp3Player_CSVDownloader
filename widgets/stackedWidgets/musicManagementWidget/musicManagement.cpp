@@ -10,6 +10,8 @@
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementWidgets/songItem.h"
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementFunctions/pullMusicFiles.h"
 
+#include "cppFunctions/mergeSort/sortVect.h"
+
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementWidgets/configurableSongItem.h"
 
 musicManagement::musicManagement() : QWidget() {
@@ -39,7 +41,10 @@ void musicManagement::findSongs() {
   pullMusicFiles musicFunctions;
   std::vector<std::map<std::string, std::string>> songs = musicFunctions.findSongs();
 
-  for (std::map<std::string, std::string>& song : songs) { // Each songs data is stored in a map
+  sortVector sorter(songs, "songName");
+  std::vector<std::map<std::string, std::string>> sortedSongs = sorter.start();
+
+  for (std::map<std::string, std::string>& song : sortedSongs) { // Each songs data is stored in a map
     configurableSongItem* configurableSongWidget = new configurableSongItem(song, 100, shownSongWidgets.size());
     scrollableAreaLayout->addWidget(configurableSongWidget);
     shownSongWidgets.push_back(configurableSongWidget);
