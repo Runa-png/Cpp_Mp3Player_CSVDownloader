@@ -2,16 +2,17 @@
 #include <map>
 #include <string>
 
+class song;
 class sortVector {
   public:
-    sortVector(std::vector<std::map<std::string, std::string>>, std::string);
-    std::vector<std::map<std::string, std::string>> start();
+    sortVector(std::vector<song>, std::string);
+    std::vector<song> start();
     void split();
-    std::vector<std::vector<std::map<std::string, std::string>>> merge();
+    std::vector<std::vector<song>> merge();
 
     // Variables
     std::string selectedKey;
-    std::vector<std::map<std::string, std::string>> const& allSongDataVector;
-    std::vector<std::vector<std::map<std::string, std::string>>> changeableSongDataVectorVector;
-    std::vector<std::map<std::string, std::string>> changeableSongDataVector; // DO NOT CONFUSE WITH VectorVector
+    std::vector<song> const& allSongDataVector;
+    std::vector<std::vector<song>> changeableSongDataVectorVector;
+    std::vector<song> changeableSongDataVector; // DO NOT CONFUSE WITH VectorVector
 };

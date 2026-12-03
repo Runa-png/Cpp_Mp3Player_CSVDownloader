@@ -39,13 +39,13 @@ void musicManagement::findSongs() {
   qDebug() << "Finding Songs";
   
   pullMusicFiles musicFunctions;
-  std::vector<std::map<std::string, std::string>> songs = musicFunctions.findSongs();
+  std::vector<song> songs = musicFunctions.findSongs();
 
-  sortVector sorter(songs, "songName");
-  std::vector<std::map<std::string, std::string>> sortedSongs = sorter.start();
+  sortVector sorter(songs, "albumName");
+  std::vector<song> sortedSongs = sorter.start();
 
-  for (std::map<std::string, std::string>& song : sortedSongs) { // Each songs data is stored in a map
-    configurableSongItem* configurableSongWidget = new configurableSongItem(song, 100, shownSongWidgets.size());
+  for (song& songItem : sortedSongs) { // Each songs data is stored in a map
+    configurableSongItem* configurableSongWidget = new configurableSongItem(songItem, 100, shownSongWidgets.size());
     scrollableAreaLayout->addWidget(configurableSongWidget);
     shownSongWidgets.push_back(configurableSongWidget);
   }

@@ -5,11 +5,10 @@
 #include <map>
 #include <string>
 
-std::vector<std::map<std::string, std::string>> pullMusicFiles::findSongs() {
+std::vector<song> pullMusicFiles::findSongs() {
   std::cout << "Searching for music files" << std::endl;
 
   sqlite3* db;
-  songDataVector; // std::vector<std::map<std::string, std::string>>
 
   // Open the database
   if (sqlite3_open("appData/database.db", &db) != SQLITE_OK) {
@@ -20,7 +19,7 @@ std::vector<std::map<std::string, std::string>> pullMusicFiles::findSongs() {
   const char* query = "SELECT * FROM songs";
   sqlite3_exec(db, query, pullMusicFiles::callBack, this, nullptr);
 
-  return songDataVector;
+  return songVector;
   }
 }
 
@@ -33,7 +32,6 @@ int pullMusicFiles::callBack(void* data, int argc, char** argv, char** columnNam
     songData[columnNames[i]] = argv[i] ? argv[i] : "NULL";
   }
 
-  parent->songDataVector.push_back(songData);
-
+parent->songVector.push_back({std::stoi(songData.at("id")), {{"songName", songData.at("songName")}, {"artistName", songData.at("artistName")}, {"albumName", songData.at("albumName")}, {"fileLocation", songData.at("fileLocation")}}});
   return 0;
 }

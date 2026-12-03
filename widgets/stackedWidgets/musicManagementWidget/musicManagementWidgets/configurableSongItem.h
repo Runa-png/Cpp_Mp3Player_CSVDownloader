@@ -5,7 +5,8 @@
 #include <map>
 #include <string>
 
+struct song;
 class configurableSongItem : public QWidget {
   public:
-    configurableSongItem(std::map<std::string,std::string>, int, int);
+    configurableSongItem(song, int, int);
 };

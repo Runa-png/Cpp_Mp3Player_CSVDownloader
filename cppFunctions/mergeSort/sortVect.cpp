@@ -6,32 +6,33 @@
 #include <cstddef>
 
 #include "cppFunctions/mergeSort/sortVect.h"
+#include "widgets/stackedWidgets/musicManagementWidget/musicManagementFunctions/pullMusicFiles.h"
 
 using namespace std;
 
-sortVector::sortVector(vector<map<string, string>> allData, string key) : allSongDataVector(allData) {  
+sortVector::sortVector(vector<song> allData, string key) : allSongDataVector(allData) {  
   // changeableSongDataVectorVector; Stores things like [ [ {}, {}, {} ] ] or [ [{}], [{}], [{}] ]
   changeableSongDataVectorVector.push_back(allSongDataVector); // Stores [ [ {}, {}, {} ] ]
   selectedKey = key;
 }
 
-vector<map<string, string>> sortVector::start() {
+vector<song> sortVector::start() {
   split(); // It manipulates changeableSongDataVectorVector
-  vector<vector<map<string, string>>> sortedDataVectorVector = merge();
-  vector<map<string, string>> sortedDataVector = sortedDataVectorVector.at(0);
+  vector<vector<song>> sortedDataVectorVector = merge();
+  vector<song> sortedDataVector = sortedDataVectorVector.at(0);
   return sortedDataVector;
 }
 
 void sortVector::split() {
-  vector<vector<map<string, string>>> tempHold;
+  vector<vector<song>> tempHold;
   while (changeableSongDataVectorVector.size() != allSongDataVector.size()) {    
-    for (vector<map<string, string>> mapVector : changeableSongDataVectorVector) {
+    for (vector<song> mapVector : changeableSongDataVectorVector) {
       int size = mapVector.size();
       
       if (size != 1) {
-        vector<map<string, string>> firstHalf(mapVector.begin(), mapVector.begin() + size / 2);
+        vector<song> firstHalf(mapVector.begin(), mapVector.begin() + size / 2);
         tempHold.push_back(firstHalf);
-        vector<map<string, string>> secondHalf(mapVector.begin() + size / 2, mapVector.end());
+        vector<song> secondHalf(mapVector.begin() + size / 2, mapVector.end());
         tempHold.push_back(secondHalf);
       } else {
         tempHold.push_back(mapVector);
@@ -42,11 +43,11 @@ void sortVector::split() {
   }
 }
 
-vector<vector<map<string, string>>> sortVector::merge() {
-  vector<vector<map<string, string>>> vectorVectorCopy = changeableSongDataVectorVector;
+vector<vector<song>> sortVector::merge() {
+  vector<vector<song>> vectorVectorCopy = changeableSongDataVectorVector;
   
   // The merge only works with even amounts of entries
-  vector<map<string, string>> extraItem;
+  vector<song> extraItem;
   if (vectorVectorCopy.size() % 2) {
     extraItem = vectorVectorCopy.back();
     vectorVectorCopy.pop_back();
@@ -54,23 +55,23 @@ vector<vector<map<string, string>>> sortVector::merge() {
 
   while (vectorVectorCopy.size() != 1) { // Run while the copy has multiple vectors
     size_t index = 0;
-    vector<map<string, string>> newDataVector; // Stores [ {} , {} ] , then pushed to VectorVector
-    vector<vector<map<string, string>>> newDataVectorVector; // stores [ [{}, {}], [{}, {}] ]
+    vector<song> newDataVector; // Stores [ {} , {} ] , then pushed to VectorVector
+    vector<vector<song>> newDataVectorVector; // stores [ [{}, {}], [{}, {}] ]
     while (index < vectorVectorCopy.size()) { // size = 4 index = 0 : index lands on [0,2,4] 4 == size, so ends
       size_t firstIndex = 0;
       size_t secondIndex = 0;
       
-      vector<map<string, string>> firstHalf = vectorVectorCopy.at(index);
+      vector<song> firstHalf = vectorVectorCopy.at(index);
       // Account for an odd vector
       if (index + 1 >= vectorVectorCopy.size()) {
         newDataVectorVector.push_back(firstHalf);
       } else {
       
-      vector<map<string, string>> secondHalf = vectorVectorCopy.at(index+1);
+      vector<song> secondHalf = vectorVectorCopy.at(index+1);
       
       // Create a vector that contains the sorted section, just the bit in firstHalf and secondHalf
       while (firstIndex < firstHalf.size() and secondIndex < secondHalf.size()) {
-        if (firstHalf.at(firstIndex).at(selectedKey) < secondHalf.at(secondIndex).at(selectedKey)) {
+        if (firstHalf.at(firstIndex).songDataVector.at(selectedKey) < secondHalf.at(secondIndex).songDataVector.at(selectedKey)) {
           newDataVector.push_back(firstHalf.at(firstIndex));
           firstIndex++;
         } else {
@@ -102,7 +103,7 @@ vector<vector<map<string, string>>> sortVector::merge() {
   if (!extraItem.empty()) {
     bool inserted = false;
     for (size_t index = 0 ; index < vectorVectorCopy.at(0).size() ; index++) {
-      if (vectorVectorCopy.at(0).at(index).at(selectedKey) > extraItem.at(0).at(selectedKey)) {
+      if (vectorVectorCopy.at(0).at(index).songDataVector.at(selectedKey) > extraItem.at(0).songDataVector.at(selectedKey)) {
         vectorVectorCopy.at(0).insert(vectorVectorCopy.at(0).begin() + index, extraItem.at(0));
         inserted = true;
         break;

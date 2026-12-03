@@ -13,9 +13,9 @@
 #include "colors/colors.h"
 #include "cppFunctions/extractSongArt/extractSongArt.h"
 
-configurableSongItem::configurableSongItem(std::map<std::string,std::string> songData, int height, int index) : QWidget() {
-  qDebug() << songData;
-  
+#include "widgets/stackedWidgets/musicManagementWidget/musicManagementFunctions/pullMusicFiles.h"
+
+configurableSongItem::configurableSongItem(song songData, int height, int index) : QWidget() {  
   this->setStyleSheet(QString::fromStdString(std::format(R"(background-color: {}; border-radius:15px;)", colors::color2)));
   this->setFixedHeight(height);
   
@@ -27,7 +27,7 @@ configurableSongItem::configurableSongItem(std::map<std::string,std::string> son
   albumImageContainerLayout->setContentsMargins(0,0,0,0);
   albumImageContainerWidget->setFixedSize(80,80);
 
-  QPixmap albumImage = extractArt("appData/music/" + songData.at("fileLocation"), 30);
+  QPixmap albumImage = extractArt("appData/music/" + songData.songDataVector.at("fileLocation"), 30);
   albumImage = albumImage.scaled(80,80,Qt::KeepAspectRatio,Qt::SmoothTransformation);
 
   QLabel* albumImageLabel = new QLabel();
@@ -42,13 +42,13 @@ configurableSongItem::configurableSongItem(std::map<std::string,std::string> son
   QVBoxLayout* songDataLayout = new QVBoxLayout(songDataWidget);
   songDataLayout->setContentsMargins(0,0,0,0);
 
-  QLabel* songNameLabel = new QLabel(QString::fromStdString(songData.at("songName")));
+  QLabel* songNameLabel = new QLabel(QString::fromStdString(songData.songDataVector.at("songName")));
   songNameLabel->setStyleSheet(QString::fromStdString(std::format(R"(color: {}; font-size:15px; font-weight:800;)", colors::text1)));
 
-  QLabel* songArtistLabel = new QLabel(QString::fromStdString(songData.at("artistName")));
+  QLabel* songArtistLabel = new QLabel(QString::fromStdString(songData.songDataVector.at("artistName")));
   songArtistLabel->setStyleSheet(QString::fromStdString(std::format(R"(color: {}; font-size:13px; font-weight:700;)", colors::text2)));
 
-  QLabel* songAlbumLabel = new QLabel(QString::fromStdString(songData.at("albumName")));
+  QLabel* songAlbumLabel = new QLabel(QString::fromStdString(songData.songDataVector.at("albumName")));
   songAlbumLabel->setStyleSheet(QString::fromStdString(std::format(R"(color: {}; font-size:10px; font-weight:600;)", colors::text3)));
 
   songDataLayout->addWidget(songNameLabel);
