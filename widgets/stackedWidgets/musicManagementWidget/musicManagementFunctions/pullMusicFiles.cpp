@@ -32,6 +32,6 @@ int pullMusicFiles::callBack(void* data, int argc, char** argv, char** columnNam
     songData[columnNames[i]] = argv[i] ? argv[i] : "NULL";
   }
 
-parent->songVector.push_back({std::stoi(songData.at("id")), {{"songName", songData.at("songName")}, {"artistName", songData.at("artistName")}, {"albumName", songData.at("albumName")}, {"fileLocation", songData.at("fileLocation")}}});
+  parent->songVector.push_back({std::stoi(songData.at("id")), {{"songName", songData.at("songName")}, {"artistName", songData.at("artistName")}, {"albumName", songData.at("albumName")}, {"fileLocation", songData.at("fileLocation")}}});
   return 0;
 }

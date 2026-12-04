@@ -21,3 +21,13 @@ bool checkFileIsCSV(std::string location) {
 
   return filePath.extension() == ".csv";
 }
+
+bool checkFileIsMp3(std::string location) {
+  if (!checkFileExists(location)) {
+    return false;
+  }
+
+  std::filesystem::path filePath(location);
+
+  return filePath.extension() == ".mp3";
+}
