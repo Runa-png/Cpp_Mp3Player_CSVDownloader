@@ -5,6 +5,7 @@
 #include <QScrollArea>
 
 #include <vector>
+#include <iostream>
 
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagement.h"
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementWidgets/songItem.h"
@@ -40,9 +41,11 @@ void musicManagement::findSongs() {
   
   pullMusicFiles musicFunctions;
   std::vector<song> songs = musicFunctions.findSongs();
+  std::cout << "found unsorted songs" << std::endl;
 
-  sortVector sorter(songs, "albumName");
+  sortVector sorter(songs, "songName");
   std::vector<song> sortedSongs = sorter.start();
+  std::cout << "sorted found songs" << std::endl;
 
   for (song& songItem : sortedSongs) { // Each songs data is stored in a map
     configurableSongItem* configurableSongWidget = new configurableSongItem(songItem, 100, shownSongWidgets.size());
