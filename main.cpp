@@ -106,7 +106,7 @@ bool initialise() {
 
     int insertSongIntoTableStep = sqlite3_step(statement);
     if (insertSongIntoTableStep == SQLITE_DONE) {
-      std::cout << "SUCCESS: Removed corrupted entry!" << std::endl << " ; " << fileLocation;
+      std::cout << "SUCCESS: Removed corrupted entry!" << std::endl << " ; " << fileLocationItem;
     } else {
       std::cout << "FATAL: FAILED TO REMOVE CORRUPTED ENTRY" << std::endl;
     }

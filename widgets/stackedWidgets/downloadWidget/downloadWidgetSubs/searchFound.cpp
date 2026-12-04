@@ -11,5 +11,6 @@ void downloadWidget::searchFound(QJsonObject songData) {
   presentWidgets[index]->topWidget->setStyleSheet(QString::fromStdString(std::format("background-color: {}; border-radius:15px", colors::searchedSong))); // Color the widget yellow, to show it was searched
   presentWidgets[index]->updateUrlButton->setStyleSheet(QString::fromStdString(std::format("color: {}; font-size: 15px; font-weight: 700; background-color: {};", colors::searchedSongText, colors::searchedSongButton)));
   presentWidgets[index]->updateUrlButton->show(); // Show the edit URL Button
+  presentWidgets[index]->statusLabel->hide();
   presentWidgets[index]->songDataJson["data"] = songData;
 }

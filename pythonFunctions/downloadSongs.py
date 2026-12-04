@@ -62,9 +62,16 @@ class songDataDownload:
     self.iterateOverSongsForDownload() # Download the music
   
   def filterUnsearched(self):
+    deleteIndexes = []
+    copyAllSongData = self.allSongData.copy()
+    
     for item in self.allSongData:
       if not "url" in item.keys():
-        self.allSongData.pop(self.allSongData.index(item))
+        responseData = {"successful": False, "code": f"104 URL has not been searched {item['#']}", "index": item["#"]}
+        print(json.dumps(responseData), flush=1)
+        copyAllSongData.pop(copyAllSongData.index(item))
+
+    self.allSongData = copyAllSongData       
   
   def connectToDB(self):
     self.connection = connect(self.dbLocation)

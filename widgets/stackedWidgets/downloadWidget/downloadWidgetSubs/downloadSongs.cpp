@@ -27,8 +27,6 @@ void downloadWidget::downloadSongs() {
   }
   songQuery = QJsonDocument(songArray).toJson(QJsonDocument::Compact).toStdString();
 
-  std::cout << songQuery << std::endl;
-
   QString path = "pythonFunctions/";
   QStringList params;
   params << "downloadSongs.py" << QString::fromStdString(songQuery);
@@ -74,7 +72,6 @@ void downloadWidget::downloadSongs() {
 }
 
 void downloadWidget::downloadResponseRecieved(QJsonObject data) {  
-  qDebug() << data;
   qDebug() << data["index"];
   
   if (!data["successful"].toBool()) { // Failed
@@ -92,7 +89,7 @@ void downloadWidget::downloadResponseRecieved(QJsonObject data) {
     )", colors::failSongText
     )));
   } else { // Succeeded
-    if (data.contains("code")) { // Succeeded but there was a code alongside
+    if (data.contains("code") && !(data["code"].toString() == "")) { // Succeeded but there was a code alongside
       presentWidgets[data["index"].toString().toInt()-1]->statusLabel->show();
       presentWidgets[data["index"].toString().toInt()-1]->statusLabel->setText(data["code"].toString());
 

@@ -8,6 +8,4 @@
 
 songItem::songItem(std::map<std::string, std::string>* songData) : QWidget() {
   QVBoxLayout* topLayout = new QVBoxLayout();
-
-  qDebug() << songData;
 }
