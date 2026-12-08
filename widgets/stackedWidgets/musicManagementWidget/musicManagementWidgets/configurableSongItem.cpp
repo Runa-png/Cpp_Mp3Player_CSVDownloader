@@ -27,7 +27,7 @@ configurableSongItem::configurableSongItem(song songData, int height, int index)
   albumImageContainerLayout->setContentsMargins(0,0,0,0);
   albumImageContainerWidget->setFixedSize(80,80);
 
-  QPixmap albumImage = extractArt("appData/music/" + songData.songDataVector.at("fileLocation"), 30);
+  QPixmap albumImage = extractArt("appData/music/" + songData.fileLocation, 30);
   albumImage = albumImage.scaled(80,80,Qt::KeepAspectRatio,Qt::SmoothTransformation);
 
   QLabel* albumImageLabel = new QLabel();
@@ -42,13 +42,13 @@ configurableSongItem::configurableSongItem(song songData, int height, int index)
   QVBoxLayout* songDataLayout = new QVBoxLayout(songDataWidget);
   songDataLayout->setContentsMargins(0,0,0,0);
 
-  QLabel* songNameLabel = new QLabel(QString::fromStdString(songData.songDataVector.at("songName")));
+  QLabel* songNameLabel = new QLabel(QString::fromStdString(songData.songName));
   songNameLabel->setStyleSheet(QString::fromStdString(std::format(R"(color: {}; font-size:15px; font-weight:800;)", colors::text1)));
 
-  QLabel* songArtistLabel = new QLabel(QString::fromStdString(songData.songDataVector.at("artistName")));
+  QLabel* songArtistLabel = new QLabel(QString::fromStdString(songData.artistName));
   songArtistLabel->setStyleSheet(QString::fromStdString(std::format(R"(color: {}; font-size:13px; font-weight:700;)", colors::text2)));
 
-  QLabel* songAlbumLabel = new QLabel(QString::fromStdString(songData.songDataVector.at("albumName")));
+  QLabel* songAlbumLabel = new QLabel(QString::fromStdString(songData.albumName));
   songAlbumLabel->setStyleSheet(QString::fromStdString(std::format(R"(color: {}; font-size:10px; font-weight:600;)", colors::text3)));
 
   songDataLayout->addWidget(songNameLabel);

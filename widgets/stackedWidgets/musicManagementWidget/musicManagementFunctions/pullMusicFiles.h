@@ -3,6 +3,8 @@
 #include <map>
 #include <vector>
 #include <string>
+#include <unordered_map>
+#include <variant>
 
 struct song;
 class pullMusicFiles {
@@ -13,7 +15,21 @@ class pullMusicFiles {
     static int callBack(void* data, int argc, char** argv, char** columnNames);
 };
 
+using KeyPointer = std::variant<const int*, const std::string*>;
 struct song {
   int id;
-  std::map<std::string, std::string> songDataVector;
+  std::string songName;
+  std::string artistName;
+  std::string albumName;
+  std::string fileLocation;
+
+  std::unordered_map<std::string, KeyPointer> getKeyMap() const {
+    return {
+      {"id", &id},
+      {"songName", &songName},
+      {"artistName", &artistName},
+      {"albumName", &albumName},
+      {"fileLocation", &fileLocation}
+    };
+  };
 };

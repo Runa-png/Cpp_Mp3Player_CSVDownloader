@@ -44,10 +44,10 @@ void musicManagement::findSongs() {
   std::cout << "found unsorted songs" << std::endl;
 
   sortVector sorter(songs, "songName");
-  std::vector<song> sortedSongs = sorter.start();
+  std::vector<song> sortedSongVector = sorter.start();
   std::cout << "sorted found songs" << std::endl;
 
-  for (song& songItem : sortedSongs) { // Each songs data is stored in a map
+  for (song& songItem : sortedSongVector) { // Each songs data is stored in a map
     configurableSongItem* configurableSongWidget = new configurableSongItem(songItem, 100, shownSongWidgets.size());
     scrollableAreaLayout->addWidget(configurableSongWidget);
     shownSongWidgets.push_back(configurableSongWidget);
