@@ -1,8 +1,12 @@
 #include <QWidget>
 #include <QVBoxLayout>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QShowEvent>
 #include <QScrollArea>
+#include <QComboBox>
+#include <QScrollBar>
+#include <QLineEdit>
 
 #include <vector>
 #include <iostream>
@@ -12,6 +16,7 @@
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementFunctions/pullMusicFiles.h"
 
 #include "cppFunctions/mergeSort/sortVect.h"
+#include "colors/colors.h"
 
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementWidgets/configurableSongItem.h"
 
@@ -20,9 +25,41 @@ musicManagement::musicManagement() : QWidget() {
   
   topLayout = new QVBoxLayout(this);
   topLayout->setContentsMargins(0,0,0,0);
+  
+  QWidget* filterOptionsWidget = new QWidget();
+  filterOptionsWidget->setFixedHeight(50);
+  QHBoxLayout* filterOptionsLayout = new QHBoxLayout(filterOptionsWidget);
 
-  QScrollArea* scrollableArea = new QScrollArea();
+  searchFilter = new QLineEdit();
+  filterOptionsLayout->addWidget(searchFilter);
+  connect(searchFilter, &QLineEdit::editingFinished, this, [this]() { this->findMostAccurateSongs(); } );
+  
+  filterOptions = new QComboBox();
+  filterOptions->setStyleSheet(QString::fromStdString(std::format(R"(
+    QComboBox {{
+      color: {};
+      background-color: {};
+      font-size 15px;
+      font-weight: 600;
+    }}
 
+    QComboBox QAbstractItemView {{
+      color: {};
+      background-color: {};
+      font-size: 15px;
+      font-weight: 600;
+
+      selection-background-color: {};
+    }}
+  )", colors::text1, colors::color2, colors::text1, colors::color2, colors::color1)));
+  filterOptions->addItem("ID");
+  filterOptions->addItem("Song Name");
+  filterOptions->addItem("Artist Name");
+  filterOptions->addItem("Album Name");
+  filterOptionsLayout->addWidget(filterOptions);
+  connect(filterOptions, &QComboBox::currentTextChanged, this, [this]() { this->findSongs(); } );
+
+  scrollableArea = new QScrollArea();
   QWidget* scrollableAreaWidget = new QWidget();
   scrollableAreaLayout = new QVBoxLayout(scrollableAreaWidget);
 
@@ -31,33 +68,71 @@ musicManagement::musicManagement() : QWidget() {
   scrollableArea->setWidgetResizable(true);
   scrollableArea->setWidget(scrollableAreaWidget);
 
+  topLayout->addWidget(filterOptionsWidget);
   topLayout->addWidget(scrollableArea);
-
   // Widgets are added to scrollableArea in findSongs()
+}
+
+void musicManagement::findMostAccurateSongs() {
+  std::string searchedSong = searchFilter->text().toStdString();
+
+  std::map<std::string, std::string> keyMap = {{"ID", "id"}, {"Song Name", "songName"}, {"Artist Name", "artistName"}, {"Album Name", "albumName"}};
+  std::string key = keyMap.at(filterOptions->currentText().toStdString());
+
+  std::string selectedKeyValue;
+  for (song& songItem : songs) {
+    auto& selectedKeyMapAlt = songItem.getKeyMap().at(key);
+
+    if (holds_alternative<const int*>(selectedKeyMapAlt)) {
+      selectedKeyValue = to_string(*get<const int*>(selectedKeyMapAlt));
+    } else {
+      selectedKeyValue = *get<const string*>(selectedKeyMapAlt);
+    }
+    
+    std::cout << selectedKeyValue << " : " << searchedSong << std::endl;
+  }
 }
 
 void musicManagement::findSongs() {
   qDebug() << "Finding Songs";
+  clearWidgets();
   
   pullMusicFiles musicFunctions;
-  std::vector<song> songs = musicFunctions.findSongs();
+  songs = musicFunctions.findSongs();
   std::cout << "found unsorted songs" << std::endl;
 
-  sortVector sorter(songs, "songName");
-  std::vector<song> sortedSongVector = sorter.start();
-  std::cout << "sorted found songs" << std::endl;
+  std::vector<song> sortedSongs = sortUnsortedVector(songs);
 
-  for (song& songItem : sortedSongVector) { // Each songs data is stored in a map
+  for (song& songItem : sortedSongs) { // Each songs data is stored in a map
     configurableSongItem* configurableSongWidget = new configurableSongItem(songItem, 100, shownSongWidgets.size());
     scrollableAreaLayout->addWidget(configurableSongWidget);
     shownSongWidgets.push_back(configurableSongWidget);
   }
 }
 
+std::vector<song> musicManagement::sortUnsortedVector(std::vector<song> unsortedVector) {
+  std::string key = convertUserFriendlySortOptionToKey();
+
+  sortVector sorterItem = sortVector(unsortedVector, key);
+  std::vector<song> sortedVector = sorterItem.start();
+  
+  return sortedVector;
+}
+
+std::string musicManagement::convertUserFriendlySortOptionToKey() {
+  std::map<std::string, std::string> keyMap = {{"ID", "id"}, {"Song Name", "songName"}, {"Artist Name", "artistName"}, {"Album Name", "albumName"}};
+
+  std::string dropdownOption = filterOptions->currentText().toStdString();
+
+  return keyMap.at(dropdownOption);
+}
+
 void musicManagement::clearWidgets() {
   for (configurableSongItem* song : shownSongWidgets) {
     song->deleteLater();
   }
+  shownSongWidgets.clear();
+  scrollableArea->verticalScrollBar()->setValue(0);
 }
 
 void musicManagement::showEvent(QShowEvent* event) {
