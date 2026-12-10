@@ -138,21 +138,27 @@ vector<TemplateItem> sortVector<TemplateItem>::mergeVectorVectorFunction(vector<
   }
 
   if (hasExtraTemplate) {
+    bool itemInserted = false;
     size_t templateIndex = 0;
 
     unordered_map<string, string> extraValueDataMap = getValue(extraTemplateHold);
     while (templateIndex < sortedTemplateVector.size()) {
       unordered_map<string, string> templateValueDataMap = getValue(sortedTemplateVector.at(templateIndex));
       
-      if ((templateValueDataMap.at("type") == "string") ? (templateValueDataMap.at("data") < extraValueDataMap.at("data")) : (stoi(templateValueDataMap.at("data")) < stoi(extraValueDataMap.at("data")))) {
+      if ((templateValueDataMap.at("type") == "string") ? (templateValueDataMap.at("data") > extraValueDataMap.at("data")) : (stoi(templateValueDataMap.at("data")) > stoi(extraValueDataMap.at("data")))) {
         sortedTemplateVector.insert(sortedTemplateVector.begin() + templateIndex, extraTemplateHold);
+        itemInserted = true;
         break;
       }
 
       templateIndex++;
     }
+    
+    if (!itemInserted) {
+      sortedTemplateVector.push_back(extraTemplateHold);
+    }
   }
-
+  
   return sortedTemplateVector;
 }
 

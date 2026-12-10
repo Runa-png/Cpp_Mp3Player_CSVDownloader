@@ -1,12 +1,13 @@
 #include <string>
 #include <vector>
+#include <iostream>
 #include <stddef.h>
 
 #include "cppFunctions/calculateStringComparisonDistance/calculateStringDistance.h"
 
 using namespace std;
 
-int calculateStringDistance::start(string string1, string string2) {
+int calculateStringDistance::full_comparison(string string1, string string2) {
   // A 2D map for the numbers for calculating string distance
   vector<vector<int>> mathMap = {};
 
@@ -47,4 +48,46 @@ int calculateStringDistance::calculateCell(int top, int left, int topLeft, char 
   cellValue = min(cellValue, topLeftCellCalculation); // Min only takes 2 statements, so we run min twice
   
   return cellValue;
+}
+
+int calculateStringDistance::partial_comparison(string partialString, string fullComparisonString) {
+  size_t windowIndex = 0;
+  size_t partialComparisonSize = partialString.size();
+  size_t fullComparisonSize = fullComparisonString.size();
+
+  // Comparing a string to another, smaller string can have undefined behavior
+  if (partialComparisonSize > fullComparisonSize) {
+    int accuracy = partial_comparison(fullComparisonString, partialString);
+    return accuracy;
+  }
+
+  int highestRated = 100; // If you're getting higher than 100 you have bigger issues
+
+  while ( (windowIndex + partialComparisonSize) - 1 < fullComparisonSize) {
+    string window(fullComparisonString.begin() + windowIndex, fullComparisonString.begin() + windowIndex + partialComparisonSize);
+
+    int comparisonResult = full_comparison(window, partialString);
+    cout << window <<  " : " << comparisonResult << endl;
+
+    if (comparisonResult == 0) { // You can't go lower than 0, so to speed it up just break it there
+      return 0;
+    }
+
+    if (comparisonResult < highestRated) {
+      highestRated = comparisonResult;
+    }
+    
+    windowIndex++;
+  }
+
+  return highestRated;
+}
+
+void printMap(vector<vector<int>> mathMapVectorVector) {
+  for (vector<int> mathMapVector : mathMapVectorVector) {
+    for (int mathMapItem : mathMapVector) {
+      cout << mathMapItem << " ";
+    }
+    cout << endl;
+  }
 }

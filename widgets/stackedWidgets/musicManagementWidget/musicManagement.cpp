@@ -97,7 +97,7 @@ void musicManagement::findMostAccurateSongs() {
     
     // std::cout << selectedKeyValue << " : " << searchedSong << std::endl;
     
-    int stringAccuracy = stringDistanceCalculator.start(searchedSong, selectedKeyValue);
+    int stringAccuracy = stringDistanceCalculator.partial_comparison(searchedSong, selectedKeyValue);
     std::cout << selectedKeyValue << " : " << stringAccuracy << std::endl;
   }
 }
