@@ -19,8 +19,9 @@
 #include "colors/colors.h"
 
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementWidgets/configurableSongItem.h"
+#include "widgets/stackedWidgets/musicManagementWidget/musicManagementWidgets/songWindow.h"
 
-musicManagement::musicManagement() : QWidget() {
+musicManagement::musicManagement() : QWidget(), songSettingsWindowItem(this) {
   shownSongWidgets; // std::vector<QWidget*>
   
   topLayout = new QVBoxLayout(this);
@@ -146,7 +147,7 @@ void musicManagement::writeSongsToGui(std::vector<song> songVector) {
     configurableSongItem* configurableSongWidget = new configurableSongItem(songItem, 100, shownSongWidgets.size());
 
     connect(configurableSongWidget, &configurableSongItem::showOptions, this, 
-      [](song selectedSong) {std::cout << "Received data: " << selectedSong.songName << std::endl;});
+      [this](song selectedSong) {std::cout << "Received data: " << selectedSong.songName << std::endl; songSettingsWindowItem.changeData(selectedSong);});
 
     scrollableAreaLayout->addWidget(configurableSongWidget);
     shownSongWidgets.push_back(configurableSongWidget);

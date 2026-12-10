@@ -11,6 +11,7 @@
 #include "cppFunctions/calculateStringComparisonDistance/calculateStringDistance.h"
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementWidgets/configurableSongItem.h"
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementFunctions/pullMusicFiles.h"
+#include "widgets/stackedWidgets/musicManagementWidget/musicManagementWidgets/songWindow.h"
 
 class musicManagement : public QWidget {
   public:
@@ -30,6 +31,7 @@ class musicManagement : public QWidget {
     std::vector<song> songs;
 
     calculateStringDistance stringDistanceCalculator;
+    songSettingsWindow songSettingsWindowItem;
   private:
     void findSongs();
     void clearWidgets();
