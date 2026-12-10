@@ -2,6 +2,7 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QPushButton>
 
 #include <map>
 #include <string>
@@ -16,19 +17,25 @@
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementFunctions/pullMusicFiles.h"
 
 configurableSongItem::configurableSongItem(song songData, int height, int index) : QWidget() {  
+  globalSongData = songData;
+  
   this->setStyleSheet(QString::fromStdString(std::format(R"(background-color: {}; border-radius:15px;)", colors::color2)));
   this->setFixedHeight(height);
   
-  QHBoxLayout* topLayout = new QHBoxLayout(this);
+  QVBoxLayout* thisLayout = new QVBoxLayout(this);
+  thisLayout->setContentsMargins(0,0,0,0);
+
+  QWidget* topWidget = new QWidget();
+  QHBoxLayout* topLayout = new QHBoxLayout(topWidget);
 
   // Album Image
   QWidget* albumImageContainerWidget = new QWidget();
   QVBoxLayout* albumImageContainerLayout = new QVBoxLayout(albumImageContainerWidget);
   albumImageContainerLayout->setContentsMargins(0,0,0,0);
-  albumImageContainerWidget->setFixedSize(80,80);
+  albumImageContainerWidget->setFixedSize(height-20,height-20);
 
   QPixmap albumImage = extractArt("appData/music/" + songData.fileLocation, 30);
-  albumImage = albumImage.scaled(80,80,Qt::KeepAspectRatio,Qt::SmoothTransformation);
+  albumImage = albumImage.scaled(height-20,height-20,Qt::KeepAspectRatio,Qt::SmoothTransformation);
 
   QLabel* albumImageLabel = new QLabel();
   albumImageLabel->setPixmap(albumImage);
@@ -55,5 +62,26 @@ configurableSongItem::configurableSongItem(song songData, int height, int index)
   songDataLayout->addWidget(songArtistLabel);
   songDataLayout->addWidget(songAlbumLabel);
   
-  topLayout->addWidget(songDataWidget);
+  topLayout->addWidget(songDataWidget, 1);
+
+  QPushButton* manageSongButton = new QPushButton("Manage \n Song");
+  manageSongButton->setFixedSize(height-20, height-20);
+  manageSongButton->setCursor(Qt::PointingHandCursor);
+
+  manageSongButton->setStyleSheet(QString::fromStdString(format(R"(
+    background-color: {};
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+  )", colors::color3)));
+
+  connect(manageSongButton, &QPushButton::pressed, this, [this]() {manageSongButtonPressed();});
+
+  topLayout->addWidget(manageSongButton);
+
+  thisLayout->addWidget(topWidget);
+}
+
+void configurableSongItem::manageSongButtonPressed() {
+  emit showOptions(globalSongData);
 }

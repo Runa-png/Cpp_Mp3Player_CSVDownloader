@@ -67,9 +67,9 @@ int calculateStringDistance::partial_comparison(string partialString, string ful
     string window(fullComparisonString.begin() + windowIndex, fullComparisonString.begin() + windowIndex + partialComparisonSize);
 
     int comparisonResult = full_comparison(window, partialString);
-    cout << window <<  " : " << comparisonResult << endl;
 
     if (comparisonResult == 0) { // You can't go lower than 0, so to speed it up just break it there
+      cout << "Exact match to window" << endl;
       return 0;
     }
 
@@ -80,7 +80,7 @@ int calculateStringDistance::partial_comparison(string partialString, string ful
     windowIndex++;
   }
 
-  return highestRated;
+  return (static_cast<double>(highestRated) / static_cast<double>(partialString.size())) * 100;
 }
 
 void printMap(vector<vector<int>> mathMapVectorVector) {

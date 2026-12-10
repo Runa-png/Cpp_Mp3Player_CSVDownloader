@@ -12,7 +12,6 @@
 #include <iostream>
 
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagement.h"
-#include "widgets/stackedWidgets/musicManagementWidget/musicManagementWidgets/songItem.h"
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementFunctions/pullMusicFiles.h"
 
 #include "cppFunctions/mergeSort/sortVect.h"
@@ -86,6 +85,8 @@ void musicManagement::findMostAccurateSongs() {
   std::string key = keyMap.at(filterOptions->currentText().toStdString());
 
   std::string selectedKeyValue;
+  
+  std::vector<songAccuracy> songAccuracyItemVector;
   for (song& songItem : songs) {
     auto& selectedKeyMapAlt = songItem.getKeyMap().at(key);
 
@@ -96,15 +97,38 @@ void musicManagement::findMostAccurateSongs() {
     }
     
     // std::cout << selectedKeyValue << " : " << searchedSong << std::endl;
+
+    for (auto& x : searchedSong) { // Convert searchedSong to a lowercase string
+      x = tolower(x);
+    }
+
+    for (auto& x : selectedKeyValue) { // Convert selectedKeyValue to a lowercase string
+      x = tolower(x);
+    }
     
     int stringAccuracy = stringDistanceCalculator.partial_comparison(searchedSong, selectedKeyValue);
     std::cout << selectedKeyValue << " : " << stringAccuracy << std::endl;
+
+    songAccuracy songAccuracyItem = songAccuracy(stringAccuracy, songItem);
+    songAccuracyItemVector.push_back(songAccuracyItem);
   }
+  std::cout << songAccuracyItemVector.size() << std::endl;
+
+  sortVector sorterItem = sortVector(songAccuracyItemVector, "accuracy");
+  std::vector<songAccuracy> sortedAccuracy = sorterItem.start();
+
+  // Convert the songAccuracy back into an iterable for GUI
+  std::vector<song> songVector;
+  for (songAccuracy songAccuracyItem : sortedAccuracy) {
+    songVector.push_back(songAccuracyItem.songItem);
+  }
+
+  writeSongsToGui(songVector);
 }
 
 void musicManagement::findSongs() {
   qDebug() << "Finding Songs";
-  clearWidgets();
+  
   
   pullMusicFiles musicFunctions;
   songs = musicFunctions.findSongs();
@@ -112,8 +136,18 @@ void musicManagement::findSongs() {
 
   std::vector<song> sortedSongs = sortUnsortedVector(songs);
 
-  for (song& songItem : sortedSongs) { // Each songs data is stored in a map
+  writeSongsToGui(sortedSongs);
+}
+
+void musicManagement::writeSongsToGui(std::vector<song> songVector) {
+  clearWidgets();
+
+  for (song& songItem : songVector) { // Each songs data is stored in a map
     configurableSongItem* configurableSongWidget = new configurableSongItem(songItem, 100, shownSongWidgets.size());
+
+    connect(configurableSongWidget, &configurableSongItem::showOptions, this, 
+      [](song selectedSong) {std::cout << "Received data: " << selectedSong.songName << std::endl;});
+
     scrollableAreaLayout->addWidget(configurableSongWidget);
     shownSongWidgets.push_back(configurableSongWidget);
   }

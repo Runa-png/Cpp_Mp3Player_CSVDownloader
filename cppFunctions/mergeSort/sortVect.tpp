@@ -173,7 +173,9 @@ unordered_map<string, string> sortVector<TemplateItem>::getValue(const TemplateI
   auto& value = keyMap.at(keySelected);
   if (holds_alternative<const int*>(value)) {
     return {{"data", to_string(*get<const int*>(value))}, {"type", "int"}};
-  } else {
+  } else if (holds_alternative<const string*>(value)) {
     return {{"data", *get<const string*>(value)}, {"type", "string"}};
+  } else {
+    throw invalid_argument("Unable to process that data type");
   }
 }

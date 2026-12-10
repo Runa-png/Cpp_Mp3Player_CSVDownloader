@@ -15,7 +15,7 @@ class pullMusicFiles {
     static int callBack(void* data, int argc, char** argv, char** columnNames);
 };
 
-using KeyPointer = std::variant<const int*, const std::string*>;
+using SongKeyPointer = std::variant<const int*, const std::string*>;
 struct song {
   int id;
   std::string songName;
@@ -23,7 +23,7 @@ struct song {
   std::string albumName;
   std::string fileLocation;
 
-  std::unordered_map<std::string, KeyPointer> getKeyMap() const {
+  std::unordered_map<std::string, SongKeyPointer> getKeyMap() const {
     return {
       {"id", &id},
       {"songName", &songName},

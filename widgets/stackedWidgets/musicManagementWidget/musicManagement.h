@@ -10,6 +10,7 @@
 
 #include "cppFunctions/calculateStringComparisonDistance/calculateStringDistance.h"
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementWidgets/configurableSongItem.h"
+#include "widgets/stackedWidgets/musicManagementWidget/musicManagementFunctions/pullMusicFiles.h"
 
 class musicManagement : public QWidget {
   public:
@@ -18,6 +19,7 @@ class musicManagement : public QWidget {
     std::vector<song> sortUnsortedVector(std::vector<song>);
     std::string convertUserFriendlySortOptionToKey();
     void findMostAccurateSongs();
+    void writeSongsToGui(std::vector<song>);
     
     QScrollArea* scrollableArea;
     QVBoxLayout* topLayout;
@@ -34,4 +36,16 @@ class musicManagement : public QWidget {
     
   protected:
     void showEvent(QShowEvent* event);
+};
+
+using AccuracyKeyPointer = std::variant<const int*, const std::string*>;
+struct songAccuracy {
+  int accuracy;
+  song songItem;
+
+  std::unordered_map<std::string, AccuracyKeyPointer> getKeyMap() const {
+    return {
+      {"accuracy", &accuracy},
+    };
+  };
 };
