@@ -16,6 +16,7 @@
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementFunctions/pullMusicFiles.h"
 
 #include "cppFunctions/mergeSort/sortVect.h"
+
 #include "colors/colors.h"
 
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementWidgets/configurableSongItem.h"
@@ -57,6 +58,7 @@ musicManagement::musicManagement() : QWidget() {
   filterOptions->addItem("Artist Name");
   filterOptions->addItem("Album Name");
   filterOptionsLayout->addWidget(filterOptions);
+  filterOptions->setCurrentIndex(1);
   connect(filterOptions, &QComboBox::currentTextChanged, this, [this]() { this->findSongs(); } );
 
   scrollableArea = new QScrollArea();
@@ -71,6 +73,10 @@ musicManagement::musicManagement() : QWidget() {
   topLayout->addWidget(filterOptionsWidget);
   topLayout->addWidget(scrollableArea);
   // Widgets are added to scrollableArea in findSongs()
+
+
+  // Required classes
+  calculateStringDistance stringDistanceCalculator = calculateStringDistance();
 }
 
 void musicManagement::findMostAccurateSongs() {
@@ -89,7 +95,10 @@ void musicManagement::findMostAccurateSongs() {
       selectedKeyValue = *get<const string*>(selectedKeyMapAlt);
     }
     
-    std::cout << selectedKeyValue << " : " << searchedSong << std::endl;
+    // std::cout << selectedKeyValue << " : " << searchedSong << std::endl;
+    
+    int stringAccuracy = stringDistanceCalculator.start(searchedSong, selectedKeyValue);
+    std::cout << selectedKeyValue << " : " << stringAccuracy << std::endl;
   }
 }
 

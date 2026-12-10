@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "cppFunctions/calculateStringComparisonDistance/calculateStringDistance.h"
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementWidgets/configurableSongItem.h"
 
 class musicManagement : public QWidget {
@@ -25,6 +26,8 @@ class musicManagement : public QWidget {
     QComboBox* filterOptions;
     QLineEdit* searchFilter;
     std::vector<song> songs;
+
+    calculateStringDistance stringDistanceCalculator;
   private:
     void findSongs();
     void clearWidgets();
