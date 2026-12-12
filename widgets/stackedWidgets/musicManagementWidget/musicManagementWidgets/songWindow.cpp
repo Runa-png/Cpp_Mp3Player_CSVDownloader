@@ -11,6 +11,9 @@
 using namespace std;
 
 songSettingsWindow::songSettingsWindow(QWidget* parent) : QWidget(parent, Qt::Window) {
+  this->setMinimumWidth(400);
+  this->setMinimumHeight(500);
+  
   QVBoxLayout* topLayout = new QVBoxLayout(this);
   this->setStyleSheet(QString::fromStdString(format(R"(
     background-color: {};
@@ -36,8 +39,6 @@ songSettingsWindow::songSettingsWindow(QWidget* parent) : QWidget(parent, Qt::Wi
   mainLayout->addWidget(albumNameLabel);
 
   topLayout->addWidget(mainWidget);
-
-  qDebug() << "Parent:" << parentWidget();
 }
 
 void songSettingsWindow::changeData(song songClass) {
@@ -45,7 +46,6 @@ void songSettingsWindow::changeData(song songClass) {
   songNameLabel->setText(QString::fromStdString(songClass.songName));
   artistNameLabel->setText(QString::fromStdString(songClass.artistName));
   albumNameLabel->setText(QString::fromStdString(songClass.albumName));
-  fileLocationLabel->setText(QString::fromStdString(songClass.fileLocation));
   
   this->show();
 }
