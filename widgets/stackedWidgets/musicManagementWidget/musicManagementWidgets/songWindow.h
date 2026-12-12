@@ -11,7 +11,6 @@ class songSettingsWindow : public QWidget {
     void changeData(song);
 
     // GUI Items
-    QLabel* idLabel;
     QLabel* songNameLabel;
     QLabel* artistNameLabel;
     QLabel* albumNameLabel;
