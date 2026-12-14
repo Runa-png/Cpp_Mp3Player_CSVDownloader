@@ -182,7 +182,7 @@ class songDataDownload:
     retried = False
     while True:
       try:
-        self.cursor.execute("INSERT INTO songs (songName, artistName, albumName, fileLocation) VALUES (?,?,?,?)", (songData["Song"], songData["Artist"], songData["Album"], fileName))
+        self.cursor.execute("INSERT INTO songs (songName, artistName, albumName, fileLocation) VALUES (?,?,?,?)", (songData["Song"], songData["Artist"], songData["Album"], f"appData/music/{fileName}"))
         return {"success": True, "reason": ""}
       except IntegrityError:
         fixComplete = self.fixIntegrityError(fileName)

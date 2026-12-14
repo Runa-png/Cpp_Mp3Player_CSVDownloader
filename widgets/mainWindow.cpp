@@ -87,9 +87,22 @@ topWidget::topWidget(middleRightWidget* middleRightWidgetPointer) : QWidget() {
 
   playerToolButton->setMenu(playerMenu);
 
+  // Playlist Options
+  QToolButton* playlistToolButton = new QToolButton();
+  playlistToolButton->setStyleSheet(QString::fromStdString(std::format(R"(font-size:17px; font-weight: 500;)")));
+  playlistToolButton->setText("Playlist");
+  playlistToolButton->setPopupMode(QToolButton::InstantPopup);
+  
+  QMenu* playlistMenu = new QMenu(playlistToolButton);
+  playlistMenu->setStyleSheet(QString::fromStdString(std::format(R"(QMenu {{background-color:{};}} QMenu::item {{color:{};}} QMenu::item:selected {{color: {}}})", colors::color5, colors::text1, colors::color1)));
+  QAction* createPlaylistAction = playlistMenu->addAction("Create Playlist");
+
+  playlistToolButton->setMenu(playlistMenu);
+
   // Add Widgets
   toolbar->addWidget(musicToolButton);
   toolbar->addWidget(playerToolButton);
+  toolbar->addWidget(playlistToolButton);
 
   mainLayout->addWidget(toolbar);
   topLayout->addWidget(mainWidget);

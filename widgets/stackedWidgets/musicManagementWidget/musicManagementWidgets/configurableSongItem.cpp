@@ -34,7 +34,7 @@ configurableSongItem::configurableSongItem(song songData, int height, int index)
   albumImageContainerLayout->setContentsMargins(0,0,0,0);
   albumImageContainerWidget->setFixedSize(height-20,height-20);
 
-  QPixmap albumImage = extractArt("appData/music/" + songData.fileLocation, 30);
+  QPixmap albumImage = extractArt(songData.fileLocation, 30);
   albumImage = albumImage.scaled(height-20,height-20,Qt::KeepAspectRatio,Qt::SmoothTransformation);
 
   QLabel* albumImageLabel = new QLabel();

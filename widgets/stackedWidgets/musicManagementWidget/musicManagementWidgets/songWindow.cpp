@@ -117,3 +117,4 @@ void songSettingsWindow::changeData(song songClass) {
   
   this->show();
 }
+

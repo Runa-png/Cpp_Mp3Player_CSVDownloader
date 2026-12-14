@@ -21,6 +21,11 @@ sortVector<TemplateItem>::sortVector(vector<TemplateItem> TemplateVector, string
 
 template <typename TemplateItem>
 vector<TemplateItem> sortVector<TemplateItem>::start() {
+  // Fixes an issue with empty provisions
+  if (allTemplateDataVector.empty()) {
+    return {};
+  }
+  
   vector<vector<TemplateItem>> splitVectorVector = splitVectorFunction();
 
   vector<TemplateItem> sortedTemplateVector = mergeVectorVectorFunction(splitVectorVector);
