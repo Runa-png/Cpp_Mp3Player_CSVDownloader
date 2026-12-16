@@ -1,3 +1,5 @@
+#pragma once
+
 #include <string>
 #include <sqlite3.h>
 
@@ -6,10 +8,12 @@
 
 class sqlite3wrapper {
   public:
-  sqlite3wrapper(std::string);
-  
-  template<typename... Args>
-  int execute(std::string, Args...);
+    sqlite3wrapper(std::string);
+    
+    template<typename... Args>
+    int execute(std::string, Args...);
+
+    void printVectorData();
 
     // Database variables
     sqlite3* db;

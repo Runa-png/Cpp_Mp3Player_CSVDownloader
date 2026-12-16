@@ -14,6 +14,7 @@
 
 #include "widgets/stackedWidgets/downloadWidget/downloadWidget.h"
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagement.h"
+#include "widgets/stackedWidgets/playlistManagement/create/createPlaylist.h"
 
 mainWindow::mainWindow() : QWidget() {
   QVBoxLayout* topLayout = new QVBoxLayout(this);
@@ -27,6 +28,7 @@ mainWindow::mainWindow() : QWidget() {
   middleLayout->setContentsMargins(0,0,0,0);
   middleLeftWidget* middleLeftWindowWidget = new middleLeftWidget();
   middleLayout->addWidget(middleLeftWindowWidget);
+  
   middleRightWindowWidget = new middleRightWidget();
   middleLayout->addWidget(middleRightWindowWidget);
   
@@ -75,18 +77,6 @@ topWidget::topWidget(middleRightWidget* middleRightWidgetPointer) : QWidget() {
 
   musicToolButton->setMenu(musicMenu);
 
-  // Player Options
-  QToolButton* playerToolButton = new QToolButton();
-  playerToolButton->setStyleSheet(QString::fromStdString(std::format(R"(font-size:17px; font-weight: 500;)")));
-  playerToolButton->setText("Player");
-  playerToolButton->setPopupMode(QToolButton::InstantPopup);
-  
-  QMenu* playerMenu = new QMenu(playerToolButton);
-  playerMenu->setStyleSheet(QString::fromStdString(std::format(R"(QMenu {{background-color:{};}} QMenu::item {{color:{};}} QMenu::item:selected {{color: {}}})", colors::color5, colors::text1, colors::color1)));
-  QAction* clearPlaylist = playerMenu->addAction("Clear");
-
-  playerToolButton->setMenu(playerMenu);
-
   // Playlist Options
   QToolButton* playlistToolButton = new QToolButton();
   playlistToolButton->setStyleSheet(QString::fromStdString(std::format(R"(font-size:17px; font-weight: 500;)")));
@@ -95,13 +85,14 @@ topWidget::topWidget(middleRightWidget* middleRightWidgetPointer) : QWidget() {
   
   QMenu* playlistMenu = new QMenu(playlistToolButton);
   playlistMenu->setStyleSheet(QString::fromStdString(std::format(R"(QMenu {{background-color:{};}} QMenu::item {{color:{};}} QMenu::item:selected {{color: {}}})", colors::color5, colors::text1, colors::color1)));
-  QAction* createPlaylistAction = playlistMenu->addAction("Create Playlist");
+  QAction* createPlaylistSelected = playlistMenu->addAction("Create Playlist");
+  connect(createPlaylistSelected, &QAction::triggered, this, [this, middleRightWidgetPointer]() {middleRightWidgetPointer->stackedWidget->setCurrentIndex(2);}); // Create playlist
+
 
   playlistToolButton->setMenu(playlistMenu);
 
   // Add Widgets
   toolbar->addWidget(musicToolButton);
-  toolbar->addWidget(playerToolButton);
   toolbar->addWidget(playlistToolButton);
 
   mainLayout->addWidget(toolbar);
@@ -145,9 +136,11 @@ middleRightWidget::middleRightWidget() : QWidget() {
   // Add widgets to the stacked widget
   downloadWidget* downloadStackedWidget = new downloadWidget();
   musicManagement* musicManagementStackedWidget = new musicManagement();
+  createPlaylist* createPlaylistStackedWidget = new createPlaylist();
   
   stackedWidget->addWidget(downloadStackedWidget); // Index 0
   stackedWidget->addWidget(musicManagementStackedWidget); // Index 1
+  stackedWidget->addWidget(createPlaylistStackedWidget); // Index 2 
   
   stackedWidget->setCurrentIndex(1);
 

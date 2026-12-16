@@ -6,8 +6,8 @@ class middleRightWidget;
 
 class mainWindow : public QWidget {
   public:
-  middleRightWidget* middleRightWindowWidget;  
-  mainWindow();
+    middleRightWidget* middleRightWindowWidget;  
+    mainWindow();
 };
 
 class topWidget : public QWidget {

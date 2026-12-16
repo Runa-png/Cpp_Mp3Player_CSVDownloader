@@ -8,6 +8,7 @@
 #include <QScrollBar>
 #include <QLineEdit>
 
+#include <cstddef>
 #include <vector>
 #include <iostream>
 
@@ -77,6 +78,9 @@ musicManagement::musicManagement() : QWidget(), songSettingsWindowItem(this) {
 
   // Required classes
   calculateStringDistance stringDistanceCalculator = calculateStringDistance();
+
+  // Connections
+  connect(&songSettingsWindowItem, &songSettingsWindow::SONGDELETED, this, [this](string songLocation){deleteSongWidgetByLocation(songLocation);});
 }
 
 void musicManagement::findMostAccurateSongs() {
@@ -182,4 +186,15 @@ void musicManagement::clearWidgets() {
 void musicManagement::showEvent(QShowEvent* event) {
   clearWidgets();
   findSongs();
+}
+
+void musicManagement::deleteSongWidgetByLocation(string fileLocation) {
+  cout << fileLocation << endl;
+
+  for (size_t vectorIndex = 0 ; vectorIndex < shownSongWidgets.size() ; vectorIndex++) {
+    if (shownSongWidgets.at(vectorIndex)->globalSongData.fileLocation == fileLocation) {
+      shownSongWidgets.at(vectorIndex)->deleteLater();
+      shownSongWidgets.erase(shownSongWidgets.begin() + vectorIndex);
+    }
+  }
 }

@@ -3,17 +3,23 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPushButton>
+#include <QPixmap>
 
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementWidgets/songWindow.h"
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementFunctions/pullMusicFiles.h"
+#include "cppFunctions/extractSongArt/extractSongArt.h"
+#include "cppFunctions/checkFileExists/checkFileExists.h"
 
 #include "colors/colors.h"
+
+#include <iostream>
+#include <cstdio>
 
 using namespace std;
 
 songSettingsWindow::songSettingsWindow(QWidget* parent) : QWidget(parent, Qt::Window) {
   this->setMinimumWidth(400);
-  this->setMinimumHeight(500);
+  this->setMinimumHeight(300);
   
   QVBoxLayout* topLayout = new QVBoxLayout(this);
   this->setStyleSheet(QString::fromStdString(format(R"(
@@ -48,6 +54,14 @@ songSettingsWindow::songSettingsWindow(QWidget* parent) : QWidget(parent, Qt::Wi
   )", colors::text1)));
 
   songNameLayout->addWidget(songNameLabel);
+
+  // Album image layout
+  QWidget* albumImageWidget = new QWidget();
+  QVBoxLayout* albumImageLayout = new QVBoxLayout(albumImageWidget);
+
+  albumImageLabel = new QLabel();
+
+  albumImageLayout->addWidget(albumImageLabel);
   
   // Artist name layout
   QWidget* artistNameWidget = new QWidget();
@@ -78,15 +92,9 @@ songSettingsWindow::songSettingsWindow(QWidget* parent) : QWidget(parent, Qt::Wi
   albumNameLayout->addWidget(albumNameLabel);
 
   // Add song details to the song DetailLayout, which is added to the main window
-  songDetailLayout->addStretch(1);
   songDetailLayout->addWidget(songNameWidget);
-  songDetailLayout->addStretch(1);
   songDetailLayout->addWidget(artistNameWidget);
-  songDetailLayout->addStretch(1);
   songDetailLayout->addWidget(albumNameWidget);
-  songDetailLayout->addStretch(1);
-
-  mainLayout->addWidget(songDetailsWidget,1);
 
   // Song Management Buttons
   QWidget* songManagementWidget = new QWidget();
@@ -103,7 +111,15 @@ songSettingsWindow::songSettingsWindow(QWidget* parent) : QWidget(parent, Qt::Wi
   deleteSongButton->setFixedHeight(75);
   deleteSongButton->setCursor(Qt::PointingHandCursor);
 
+  connect(deleteSongButton, &QPushButton::clicked, this, [this](){deleteButtonPressed();});
+
   songManagementLayout->addWidget(deleteSongButton);
+
+  // Form the windows widgets
+  QHBoxLayout* imageDetailsContainer = new QHBoxLayout();
+  imageDetailsContainer->addWidget(albumImageWidget);
+  imageDetailsContainer->addWidget(songDetailsWidget);
+  mainLayout->addLayout(imageDetailsContainer);
 
   mainLayout->addWidget(songManagementWidget);
 
@@ -111,10 +127,38 @@ songSettingsWindow::songSettingsWindow(QWidget* parent) : QWidget(parent, Qt::Wi
 }
 
 void songSettingsWindow::changeData(song songClass) {
+  currentSongStruct = songClass;
+
   songNameLabel->setText(QString::fromStdString(songClass.songName));
   artistNameLabel->setText(QString::fromStdString(songClass.artistName));
   albumNameLabel->setText(QString::fromStdString(songClass.albumName));
+
+  QPixmap albumImagePixmap = extractArt(songClass.fileLocation, 20);
+  albumImagePixmap = albumImagePixmap.scaled(140,140,Qt::KeepAspectRatio,Qt::SmoothTransformation);
+  albumImageLabel->setPixmap(albumImagePixmap);
   
   this->show();
+}
+
+void songSettingsWindow::deleteButtonPressed() {
+  // Check whether the song actually exists
+  sqlite3WrapperObject.execute("SELECT * FROM songs WHERE fileLocation = ?", currentSongStruct.fileLocation);
+  
+  cout << "Amount of files found: " << sqlite3WrapperObject.vectorMap.size() << endl;
+  
+  // Delete the song from database now we know it exists
+  if (sqlite3WrapperObject.vectorMap.size() > 0) {
+    sqlite3WrapperObject.execute("DELETE FROM songs WHERE fileLocation = ?", currentSongStruct.fileLocation);
+  }
+
+  // And probably a good idea to check if the file actually exists
+  if (checkFileExists(currentSongStruct.fileLocation)) {
+    remove((currentSongStruct.fileLocation).c_str());
+  }
+
+  // musicManagement.cpp picks up this signal
+  emit SONGDELETED(currentSongStruct.fileLocation);
+
+  this->close();
 }
 

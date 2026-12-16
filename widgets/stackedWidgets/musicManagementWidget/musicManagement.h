@@ -21,6 +21,7 @@ class musicManagement : public QWidget {
     std::string convertUserFriendlySortOptionToKey();
     void findMostAccurateSongs();
     void writeSongsToGui(std::vector<song>);
+    void deleteSongWidgetByLocation(std::string);
     
     QScrollArea* scrollableArea;
     QVBoxLayout* topLayout;
