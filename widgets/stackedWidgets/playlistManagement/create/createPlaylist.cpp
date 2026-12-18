@@ -5,6 +5,7 @@
 #include <QScrollArea>
 #include <QPushButton>
 #include <QLineEdit>
+#include <QComboBox>
 
 #include <QPixmap>
 
@@ -12,6 +13,7 @@
 #include "widgets/stackedWidgets/playlistManagement/create/createPlaylist.h"
 #include "cppFunctions/checkFileExists/checkFileExists.h"
 #include "colors/colors.h"
+#include "cppFunctions/mergeSort/sortVect.h"
 
 #include <vector>
 #include <map>
@@ -26,8 +28,116 @@ createPlaylist::createPlaylist() : QWidget() {
 
   // Other controls
   QWidget* otherControlWidget = new QWidget();
+  QVBoxLayout* otherControlLayout = new QVBoxLayout(otherControlWidget);
+
+    // Playlist controls
+    int playlistControlWidgetHeight = 30;
+    
+    QWidget* playlistControlWidget = new QWidget();
+    QHBoxLayout* playlistControlsLayout = new QHBoxLayout(playlistControlWidget);
+    playlistControlsLayout->setContentsMargins(0,0,0,0);
+
+    // Playlist name input
+    playlistNameInput = new QLineEdit();
+    playlistNameInput->setFixedHeight(playlistControlWidgetHeight);
+    playlistNameInput->setPlaceholderText("Playlist Name");
+    playlistNameInput->setStyleSheet(QString::fromStdString(format(R"(
+      color: {};
+      font-size: 13px;
+      font-weight: 600;
+
+      background-color: {};
+      border-radius: 10px;
+      padding-left: 5px;
+    )", colors::text1, colors::color4)));
+    playlistControlsLayout->addWidget(playlistNameInput);
+
+    // Add all songs to playlist
+    QPushButton* addAllPlaylistButton = new QPushButton("Add All");
+    addAllPlaylistButton->setFixedSize(120, playlistControlWidgetHeight);
+    addAllPlaylistButton->setCursor(Qt::PointingHandCursor);
+    addAllPlaylistButton->setStyleSheet(QString::fromStdString(format(R"(
+      color: {};
+      font-size: 16px;
+      font-weight: 600;
+
+      background-color: {};
+      border-radius: 7px;
+    )", colors::text3, colors::color4)));
+    playlistControlsLayout->addWidget(addAllPlaylistButton);
+
+    // Add song to playlist widget
+    QPushButton* playlistCreateButton = new QPushButton("Add");
+    playlistCreateButton->setFixedSize(120, playlistControlWidgetHeight);
+    playlistCreateButton->setCursor(Qt::PointingHandCursor);
+    playlistCreateButton->setStyleSheet(QString::fromStdString(format(R"(
+      color: {};
+      font-size: 16px;
+      font-weight: 600;
+
+      background-color: {};
+      border-radius: 7px;
+    )", colors::text1, colors::color5)));
+    playlistControlsLayout->addWidget(playlistCreateButton);
+
+
+    otherControlLayout->addWidget(playlistControlWidget);
+
+    // Sort Options
+    int sortOptionsWidgetHeight = 30;
+    
+    QWidget* sortOptionsWidget = new QWidget();
+    QHBoxLayout* sortOptionsLayout = new QHBoxLayout(sortOptionsWidget);
+    sortOptionsLayout->setContentsMargins(0,0,0,0);
+    
+    QLineEdit* playlistSortFilter = new QLineEdit();
+    playlistSortFilter->setStyleSheet(QString::fromStdString(format(R"(
+      color: {};
+      font-size: 13px;
+      font-weight: 600;
+
+      background-color: {};
+      border-radius: 10px;
+      padding-left: 5px;
+    )", colors::text1, colors::color4)));
+    playlistSortFilter->setFixedHeight(sortOptionsWidgetHeight);
+
+    playlistFilterOptions = new QComboBox();
+    playlistFilterOptions->setStyleSheet(QString::fromStdString(std::format(R"(
+      QComboBox {{
+        color: {};
+        background-color: {};
+        font-size 15px;
+        font-weight: 600;
+        border: none;
+        padding-left:5px;
+      }}
+
+      QComboBox QAbstractItemView {{
+        color: {};
+        background-color: {};
+        font-size: 15px;
+        font-weight: 600;
+        padding-left: 5px;
+
+        selection-background-color: {};
+      }}
+    )", colors::text1, colors::color5, colors::text1, colors::color5, colors::color1)));
+    playlistFilterOptions->setFixedSize(120, sortOptionsWidgetHeight);
+    playlistFilterOptions->addItem("ID");
+    playlistFilterOptions->addItem("Song Name");
+    playlistFilterOptions->addItem("Artist Name");
+    playlistFilterOptions->addItem("Album Name");
+    playlistFilterOptions->setCurrentIndex(1);
+
+    sortOptionsLayout->addWidget(playlistSortFilter);
+    sortOptionsLayout->addWidget(playlistFilterOptions);
+
+    otherControlLayout->addWidget(sortOptionsWidget);
   
-  QHBoxLayout* playlistControlsLayout = new QHBoxLayout();
+  // Connections
+  connect(playlistFilterOptions, &QComboBox::currentIndexChanged, this, [this](){ dropDownChanged();});
+  connect(addAllPlaylistButton, &QPushButton::clicked, this, [this](){ addAllButtonPressed(); });
   
   // Scrollable Area
   QScrollArea* scrollableAreaWidget = new QScrollArea();
@@ -40,7 +150,33 @@ createPlaylist::createPlaylist() : QWidget() {
   scrollableAreaWidget->setWidget(scrollableWidget);
 
   // Add widgets to top level
+  topLayout->addWidget(otherControlWidget);
   topLayout->addWidget(scrollableAreaWidget);
+}
+
+void createPlaylist::addAllButtonPressed() {
+  cout << "Adding all" << endl;
+
+  for (songItem*& songWidgetClass : displayedWidgets) {
+    songWidgetClass->guaranteedAddSong();
+  }
+}
+
+void createPlaylist::dropDownChanged() {
+  sortVector sortVectorClass = sortVector(songVector, convertKey(playlistFilterOptions->currentText().toStdString()));
+  
+  cout << "Dropdown Option Changed" << endl;
+
+  songVector = sortVectorClass.start();
+
+  writeWidgets();
+}
+
+string createPlaylist::convertKey(string userFriendlyKey) {
+  map<string, string> keyMap = {{"ID", "id"}, {"Song Name", "songName"}, {"Artist Name", "artistName"}, {"Album Name", "albumName"}};
+  string key = keyMap.at(userFriendlyKey);
+
+  return key;
 }
 
 void createPlaylist::searchSongs() {
@@ -59,7 +195,16 @@ void createPlaylist::searchSongs() {
   songVector = songDataVector;
 }
 
+void createPlaylist::deleteWidgets() {
+  for (songItem* widget : displayedWidgets) {
+    widget->deleteLater();
+  }
+  displayedWidgets.clear();
+}
+
 void createPlaylist::writeWidgets() {
+  deleteWidgets();
+  
   for (song songDataItem : songVector) {
     songItem* songWidget = new songItem(songDataItem, this);
 
@@ -82,10 +227,13 @@ void createPlaylist::changePlaylist(song songItem, string option) {
 
 void createPlaylist::showEvent(QShowEvent* event) {
   searchSongs();
+  dropDownChanged(); // This effectively sorts the widgets by whatever the dropdown is set at on runtime
   writeWidgets();
 }
 
 songItem::songItem(song songData, QWidget* parent) : QWidget(parent) {
+  songClassObject = songData;
+  
   QVBoxLayout* mainLayout = new QVBoxLayout(this);
   
   QWidget* topWidget = new QWidget();
@@ -187,4 +335,26 @@ void songItem::playlistButtonPressed(song songItem) {
   }
 
   addedToPlaylist = (!addedToPlaylist);
+}
+
+// For if the user pressed "Add all songs"
+void songItem::guaranteedAddSong() {
+  if (addedToPlaylist) { // Do not remove the song from playlist
+    cout << "Doing nothing" << endl;
+  } else { // Add the song to the playlist
+    playlistAddButton->setStyleSheet(QString::fromStdString(format(R"(
+      color: {};
+      font-size: 13px;
+      font-weight: 600;
+
+      background-color: {};
+      border-radius: 15px;
+    )", colors::badText, colors::color5)));
+
+    playlistAddButton->setText("Remove \n From \n Playlist");
+
+    emit ADDSONGTOPLAYLIST(songClassObject, "add");
+  }
+
+  addedToPlaylist = (true);
 }

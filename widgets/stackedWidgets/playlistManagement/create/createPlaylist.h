@@ -1,6 +1,8 @@
 #include <QWidget>
 #include <QVBoxLayout>
 #include <QPushButton>
+#include <QLineEdit>
+#include <QComboBox>
 
 #include "cppFunctions/sqlite3Wrapper/sqlite3wrapper.h"
 
@@ -18,9 +20,19 @@ class createPlaylist : public QWidget {
     void searchSongs();
     void writeWidgets();
     void changePlaylist(song, std::string);
+    void dropDownChanged();
+    void deleteWidgets();
+    std::string convertKey(std::string);
+    void addAllButtonPressed();
+
+    // Dropdown
+    QComboBox* playlistFilterOptions;
 
     // Scrollable layout
     QVBoxLayout* scrollableLayout;
+
+    // Playlist Name Input
+    QLineEdit* playlistNameInput;
 
     // Sqlite3Wrapper
     sqlite3wrapper sqlite3WrapperObject{"appData/database.db"};
@@ -44,12 +56,16 @@ class songItem : public QWidget {
   public:
     explicit songItem(song, QWidget* parent = nullptr);
     void playlistButtonPressed(song);
+    void guaranteedAddSong();
 
     // Song added to playlist status
     bool addedToPlaylist = false;
 
     // The add button so i can change the text
     QPushButton* playlistAddButton;
+
+    // Global song class variable
+    song songClassObject;
 
   signals:
     void ADDSONGTOPLAYLIST(song, std::string);
