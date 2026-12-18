@@ -41,8 +41,6 @@ int main(int argc, char *argv[]) {
 }
 
 bool initialise() {
-  sqlite3* db;
-
   // appData folder
   if (!std::filesystem::exists("appData")) {
     std::cout << "Creating folder appData" << std::endl;
@@ -54,16 +52,6 @@ bool initialise() {
     std::cout << "Creating folder music" << std::endl;
     std::filesystem::create_directory("appData/music");
   }
-
-  // Open the database
-  if (sqlite3_open("appData/database.db", &db) != SQLITE_OK) {
-    qWarning() << "Database error:" << sqlite3_errmsg(db);
-    sqlite3_close(db);
-    return 0;
-  }
-
-  // Query goes here (stmt means statement)
-  sqlite3_stmt* statement = nullptr;
 
   // SQLite3WrapperObject
   sqlite3wrapper sqlite3WrapperObject = sqlite3wrapper("appData/database.db");
@@ -77,6 +65,5 @@ bool initialise() {
     cout << mapObj.at("fileLocation") << endl;
   }
 
-  sqlite3_close(db);
   return true;
 }

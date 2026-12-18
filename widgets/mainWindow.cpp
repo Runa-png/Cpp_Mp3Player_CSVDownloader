@@ -142,7 +142,7 @@ middleRightWidget::middleRightWidget() : QWidget() {
   stackedWidget->addWidget(musicManagementStackedWidget); // Index 1
   stackedWidget->addWidget(createPlaylistStackedWidget); // Index 2 
   
-  stackedWidget->setCurrentIndex(1);
+  stackedWidget->setCurrentIndex(2);
 
   topLayout->addWidget(mainWidget); 
 }
