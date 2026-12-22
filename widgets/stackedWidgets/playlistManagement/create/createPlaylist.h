@@ -24,6 +24,7 @@ class createPlaylist : public QWidget {
     void deleteWidgets();
     std::string convertKey(std::string);
     void addAllButtonPressed();
+    void createPlaylistButtonPressed();
 
     // Dropdown
     QComboBox* playlistFilterOptions;
@@ -56,7 +57,7 @@ class songItem : public QWidget {
   public:
     explicit songItem(song, QWidget* parent = nullptr);
     void playlistButtonPressed(song);
-    void guaranteedAddSong();
+    void guaranteedOptionPress(bool);
 
     // Song added to playlist status
     bool addedToPlaylist = false;

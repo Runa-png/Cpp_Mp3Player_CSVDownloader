@@ -66,8 +66,22 @@ createPlaylist::createPlaylist() : QWidget() {
     )", colors::text3, colors::color4)));
     playlistControlsLayout->addWidget(addAllPlaylistButton);
 
+    // Remove all songs to playlist
+    QPushButton* removeAllPlaylistButton = new QPushButton("Remove All");
+    removeAllPlaylistButton->setFixedSize(120, playlistControlWidgetHeight);
+    removeAllPlaylistButton->setCursor(Qt::PointingHandCursor);
+    removeAllPlaylistButton->setStyleSheet(QString::fromStdString(format(R"(
+      color: {};
+      font-size: 16px;
+      font-weight: 600;
+
+      background-color: {};
+      border-radius: 7px;
+    )", colors::text3, colors::color4)));
+    playlistControlsLayout->addWidget(removeAllPlaylistButton);
+
     // Add song to playlist widget
-    QPushButton* playlistCreateButton = new QPushButton("Add");
+    QPushButton* playlistCreateButton = new QPushButton("Create");
     playlistCreateButton->setFixedSize(120, playlistControlWidgetHeight);
     playlistCreateButton->setCursor(Qt::PointingHandCursor);
     playlistCreateButton->setStyleSheet(QString::fromStdString(format(R"(
@@ -136,6 +150,7 @@ createPlaylist::createPlaylist() : QWidget() {
     otherControlLayout->addWidget(sortOptionsWidget);
   
   // Connections
+  connect(playlistCreateButton, &QPushButton::clicked, this, [this](){ createPlaylistButtonPressed(); });
   connect(playlistFilterOptions, &QComboBox::currentIndexChanged, this, [this](){ dropDownChanged();});
   connect(addAllPlaylistButton, &QPushButton::clicked, this, [this](){ addAllButtonPressed(); });
   
@@ -154,11 +169,15 @@ createPlaylist::createPlaylist() : QWidget() {
   topLayout->addWidget(scrollableAreaWidget);
 }
 
+void createPlaylist::createPlaylistButtonPressed() {
+  cout << "Making playlist" << endl;
+}
+
 void createPlaylist::addAllButtonPressed() {
   cout << "Adding all" << endl;
 
   for (songItem*& songWidgetClass : displayedWidgets) {
-    songWidgetClass->guaranteedAddSong();
+    songWidgetClass->guaranteedOptionPress(true);
   }
 }
 
@@ -337,11 +356,26 @@ void songItem::playlistButtonPressed(song songItem) {
   addedToPlaylist = (!addedToPlaylist);
 }
 
-// For if the user pressed "Add all songs"
-void songItem::guaranteedAddSong() {
-  if (addedToPlaylist) { // Do not remove the song from playlist
-    cout << "Doing nothing" << endl;
-  } else { // Add the song to the playlist
+// For if the user pressed a button that requires applying to all songs
+void songItem::guaranteedOptionPress(bool option) {
+  if (addedToPlaylist == option) { // I think this saves on resources?
+    return;
+  }
+  
+  if (!option) { // False , Remove songs
+    playlistAddButton->setStyleSheet(QString::fromStdString(format(R"(
+      color: {};
+      font-size: 17px;
+      font-weight: 600;
+
+      background-color: {};
+      border-radius: 15px;
+    )", colors::text1, colors::color5)));
+
+    playlistAddButton->setText("Add");
+
+    emit ADDSONGTOPLAYLIST(songClassObject, "remove");
+  } else { // True , Add songs
     playlistAddButton->setStyleSheet(QString::fromStdString(format(R"(
       color: {};
       font-size: 13px;
@@ -356,5 +390,5 @@ void songItem::guaranteedAddSong() {
     emit ADDSONGTOPLAYLIST(songClassObject, "add");
   }
 
-  addedToPlaylist = (true);
+  addedToPlaylist = (option);
 }
