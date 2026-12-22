@@ -8,11 +8,12 @@
 
 #include <string>
 #include <vector>
-#include <map>
+#include <unordered_map>
 
 // For song class
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementFunctions/pullMusicFiles.h"
 
+struct playlistEntry;
 class songItem; // forward declaration
 class createPlaylist : public QWidget {
   public:
@@ -23,7 +24,7 @@ class createPlaylist : public QWidget {
     void dropDownChanged();
     void deleteWidgets();
     std::string convertKey(std::string);
-    void addAllButtonPressed();
+    void affectAllButtonPressed(bool);
     void createPlaylistButtonPressed();
 
     // Dropdown
@@ -45,10 +46,15 @@ class createPlaylist : public QWidget {
     std::vector<songItem*> displayedWidgets;
 
     // The songs actually selected to be added to the playlist
-    std::map<int, song> playlist;
+    std::vector<playlistEntry> playlist;
 
   protected:
     void showEvent(QShowEvent* event);
+};
+
+struct playlistEntry {
+  int id;
+  song songData;
 };
 
 class songItem : public QWidget {

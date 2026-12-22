@@ -152,7 +152,8 @@ createPlaylist::createPlaylist() : QWidget() {
   // Connections
   connect(playlistCreateButton, &QPushButton::clicked, this, [this](){ createPlaylistButtonPressed(); });
   connect(playlistFilterOptions, &QComboBox::currentIndexChanged, this, [this](){ dropDownChanged();});
-  connect(addAllPlaylistButton, &QPushButton::clicked, this, [this](){ addAllButtonPressed(); });
+  connect(addAllPlaylistButton, &QPushButton::clicked, this, [this](){ affectAllButtonPressed(true); });
+  connect(removeAllPlaylistButton, &QPushButton::clicked, this, [this](){ affectAllButtonPressed(false); });
   
   // Scrollable Area
   QScrollArea* scrollableAreaWidget = new QScrollArea();
@@ -169,15 +170,29 @@ createPlaylist::createPlaylist() : QWidget() {
   topLayout->addWidget(scrollableAreaWidget);
 }
 
-void createPlaylist::createPlaylistButtonPressed() {
+void createPlaylist::createPlaylistButtonPressed() {    
   cout << "Making playlist" << endl;
+  cout << "Size of playlist: " << playlist.size() << endl;
+
+  for (playlistEntry songStruct : playlist) {
+    song& songClass = songStruct.songData;
+
+    cout << songClass.songName << endl;
+  }
+  affectAllButtonPressed(false); // Remove everything from the playlist, after success
 }
 
-void createPlaylist::addAllButtonPressed() {
-  cout << "Adding all" << endl;
-
-  for (songItem*& songWidgetClass : displayedWidgets) {
-    songWidgetClass->guaranteedOptionPress(true);
+void createPlaylist::affectAllButtonPressed(bool addAll) {
+  if (addAll) {
+    cout << "Adding all" << endl;
+    for (songItem*& songWidgetClass : displayedWidgets) {
+      songWidgetClass->guaranteedOptionPress(true);
+    }
+  } else {
+    cout << "Removing all" << endl;
+    for (songItem*& songWidgetClass : displayedWidgets) {
+      songWidgetClass->guaranteedOptionPress(false);
+    }
   }
 }
 
@@ -235,12 +250,18 @@ void createPlaylist::writeWidgets() {
 }
 
 void createPlaylist::changePlaylist(song songItem, string option) {
-  cout << songItem.id << " : " << option << endl;
+  cout << songItem.id << " : " << option << " : " << songItem.fileLocation << endl;
 
   if (option == "add") {
-    playlist[songItem.id] = songItem;
+    playlist.push_back({songItem.id, songItem});
   } else {
-    playlist.erase(songItem.id);
+    // Delete the item from the playlist
+    for (size_t index = 0 ; index != playlist.size() ; index++ ) {
+      if (playlist.at(index).id == songItem.id) {
+        playlist.erase(playlist.begin() + index);
+        break;
+      }
+    }
   }
 }
 
