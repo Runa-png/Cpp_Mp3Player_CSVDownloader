@@ -12,17 +12,13 @@
 
 void downloadWidget::searchSongs() {
   if (presentWidgets.empty()) {
-    std::cout << "Search is empty" << std::endl;
     return;
   }
-
-  std::cout << "Searching!" << std::endl;
 
   std::string songQuery;
   QJsonArray songArray;
   for (searchedSong* widget : presentWidgets) {
     QJsonObject data = widget->songDataJson["data"];
-    std::cout << "Index: " << data["#"].toInt() << std::endl;
     songArray.append(data);
   }
   songQuery = QJsonDocument(songArray).toJson(QJsonDocument::Compact).toStdString();
@@ -41,7 +37,6 @@ void downloadWidget::searchSongs() {
     [process, this]() {
       while (process->canReadLine()) { // Iterate over each song that the python script found
         QJsonObject json = convertDictToJson(process->readLine());
-        std::cout << "Recieved: " << json["url"].toString().toStdString() << std::endl;
         searchFound(json);
       }
     }

@@ -7,8 +7,6 @@
 #include "iostream"
 
 void downloadWidget::findSongs(std::string location) {
-  std::cout << location << std::endl;
-
   QString path = "pythonFunctions/";
   QStringList params;
   params << "readCSV.py" << QString::fromStdString(location);

@@ -72,7 +72,6 @@ vector<TemplateItem> sortVector<TemplateItem>::mergeVectorVectorFunction(vector<
   TemplateItem extraTemplateHold;
   bool hasExtraTemplate = false;
   if ((TemplateDataVectorVector.size() % 2) > 0) {
-    cout << "Odd amount" << endl;
     hasExtraTemplate = true;
     extraTemplateHold = TemplateDataVectorVector.back().at(0);
     TemplateDataVectorVector.pop_back();

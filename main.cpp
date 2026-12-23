@@ -23,19 +23,13 @@ int main(int argc, char *argv[]) {
   QApplication app(argc, argv);
   QMainWindow window;
 
-  std::cout << "Window Created" << std::endl;
-
   QLoggingCategory::setFilterRules(
     "qt.qpa.wayland.textinput=false"
   );
 
   window.setCentralWidget(new mainWindow());
 
-  std::cout << "central widget set" << std::endl;
-
   window.show();
-
-  std::cout << "Window shown" << std::endl;
 
   return app.exec();
 }
@@ -43,13 +37,11 @@ int main(int argc, char *argv[]) {
 bool initialise() {
   // appData folder
   if (!std::filesystem::exists("appData")) {
-    std::cout << "Creating folder appData" << std::endl;
     std::filesystem::create_directory("appData");
   }
 
   // music folder
   if (!std::filesystem::exists("appData/music")) {
-    std::cout << "Creating folder music" << std::endl;
     std::filesystem::create_directory("appData/music");
   }
 
@@ -59,11 +51,17 @@ bool initialise() {
   // Create the table songs
   sqlite3WrapperObject.execute("CREATE TABLE IF NOT EXISTS songs (id INTEGER PRIMARY KEY AUTOINCREMENT, songName TEXT, artistName TEXT, albumName TEXT, fileLocation TEXT UNIQUE)");
 
+  // Create table that shows what the playlists indexes are
+  sqlite3WrapperObject.execute("CREATE TABLE IF NOT EXISTS playlistIDs (id INTEGER PRIMARY KEY AUTOINCREMENT, playlistName UNIQUE, albumImage TEXT)");
+
+  // Create the playlist table
+  sqlite3WrapperObject.execute("CREATE TABLE IF NOT EXISTS playlists (id INTEGER PRIMARY KEY AUTOINCREMENT, playlist INTEGER, fileLocation TEXT, FOREIGN KEY (fileLocation) REFERENCES songs(fileLocation))");
+
   // Delete database entries that do not have an actual file
-  sqlite3WrapperObject.execute("SELECT fileLocation FROM songs");
-  for (map<string, string> mapObj : sqlite3WrapperObject.vectorMap) {
-    cout << mapObj.at("fileLocation") << endl;
-  }
+  // sqlite3WrapperObject.execute("SELECT fileLocation FROM songs");
+  // for (map<string, string> mapObj : sqlite3WrapperObject.vectorMap) {
+  //   cout << mapObj.at("fileLocation") << endl;
+  // }
 
   return true;
 }

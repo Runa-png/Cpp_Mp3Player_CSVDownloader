@@ -61,7 +61,6 @@ void downloadWidget::downloadSongs() {
     process,
     [process, this]() {
       emit SEARCHFINISHED();
-      std::cout << "Download Finished" << std::endl;
       process->deleteLater();
     }
   );
@@ -71,9 +70,7 @@ void downloadWidget::downloadSongs() {
   return;
 }
 
-void downloadWidget::downloadResponseRecieved(QJsonObject data) {  
-  qDebug() << data["index"];
-  
+void downloadWidget::downloadResponseRecieved(QJsonObject data) {    
   if (!data["successful"].toBool()) { // Failed
     presentWidgets[data["index"].toString().toInt()-1]->topWidget->setStyleSheet(QString::fromStdString(std::format("background-color: {}; border-radius:15px", colors::failSong))); // Color the widget yellow, to show it was searched
     presentWidgets[data["index"].toString().toInt()-1]->updateUrlButton->show(); // Hide the edit URL Button

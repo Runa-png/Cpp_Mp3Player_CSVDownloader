@@ -59,6 +59,10 @@ int sqlite3wrapper::execute(string query, Args... args) {
     dataResponseVectorMap.push_back(dataMap);
   }
 
+  if (queryStepResponse != SQLITE_DONE) {
+    cout << "SQLite error: " << sqlite3_errmsg(db) << endl;
+  }
+
   if (!dataResponseVectorMap.empty()) {
     vectorMap = dataResponseVectorMap;
   }

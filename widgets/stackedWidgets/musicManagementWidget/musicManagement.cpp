@@ -22,9 +22,7 @@
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementWidgets/configurableSongItem.h"
 #include "widgets/stackedWidgets/musicManagementWidget/musicManagementWidgets/songWindow.h"
 
-musicManagement::musicManagement() : QWidget(), songSettingsWindowItem(this) {
-  shownSongWidgets; // std::vector<QWidget*>
-  
+musicManagement::musicManagement() : QWidget(), songSettingsWindowItem(this) {  
   topLayout = new QVBoxLayout(this);
   topLayout->setContentsMargins(0,0,0,0);
   
@@ -101,7 +99,6 @@ void musicManagement::findMostAccurateSongs() {
       selectedKeyValue = *get<const string*>(selectedKeyMapAlt);
     }
     
-    // std::cout << selectedKeyValue << " : " << searchedSong << std::endl;
 
     for (auto& x : searchedSong) { // Convert searchedSong to a lowercase string
       x = tolower(x);
@@ -112,12 +109,10 @@ void musicManagement::findMostAccurateSongs() {
     }
     
     int stringAccuracy = stringDistanceCalculator.partial_comparison(searchedSong, selectedKeyValue);
-    std::cout << selectedKeyValue << " : " << stringAccuracy << std::endl;
 
     songAccuracy songAccuracyItem = songAccuracy(stringAccuracy, songItem);
     songAccuracyItemVector.push_back(songAccuracyItem);
   }
-  std::cout << songAccuracyItemVector.size() << std::endl;
 
   sortVector sorterItem = sortVector(songAccuracyItemVector, "accuracy");
   std::vector<songAccuracy> sortedAccuracy = sorterItem.start();
@@ -131,13 +126,9 @@ void musicManagement::findMostAccurateSongs() {
   writeSongsToGui(songVector);
 }
 
-void musicManagement::findSongs() {
-  qDebug() << "Finding Songs";
-  
-  
+void musicManagement::findSongs() {  
   pullMusicFiles musicFunctions;
   songs = musicFunctions.findSongs();
-  std::cout << "found unsorted songs" << std::endl;
 
   std::vector<song> sortedSongs = sortUnsortedVector(songs);
 
@@ -151,7 +142,7 @@ void musicManagement::writeSongsToGui(std::vector<song> songVector) {
     configurableSongItem* configurableSongWidget = new configurableSongItem(songItem, 100, shownSongWidgets.size());
 
     connect(configurableSongWidget, &configurableSongItem::showOptions, this, 
-      [this](song selectedSong) {std::cout << "Received data: " << selectedSong.songName << std::endl; songSettingsWindowItem.changeData(selectedSong);});
+      [this](song selectedSong) {songSettingsWindowItem.changeData(selectedSong);});
 
     scrollableAreaLayout->addWidget(configurableSongWidget);
     shownSongWidgets.push_back(configurableSongWidget);
@@ -189,8 +180,6 @@ void musicManagement::showEvent(QShowEvent* event) {
 }
 
 void musicManagement::deleteSongWidgetByLocation(string fileLocation) {
-  cout << fileLocation << endl;
-
   for (size_t vectorIndex = 0 ; vectorIndex < shownSongWidgets.size() ; vectorIndex++) {
     if (shownSongWidgets.at(vectorIndex)->globalSongData.fileLocation == fileLocation) {
       shownSongWidgets.at(vectorIndex)->deleteLater();

@@ -143,9 +143,7 @@ void songSettingsWindow::changeData(song songClass) {
 void songSettingsWindow::deleteButtonPressed() {
   // Check whether the song actually exists
   sqlite3WrapperObject.execute("SELECT * FROM songs WHERE fileLocation = ?", currentSongStruct.fileLocation);
-  
-  cout << "Amount of files found: " << sqlite3WrapperObject.vectorMap.size() << endl;
-  
+    
   // Delete the song from database now we know it exists
   if (sqlite3WrapperObject.vectorMap.size() > 0) {
     sqlite3WrapperObject.execute("DELETE FROM songs WHERE fileLocation = ?", currentSongStruct.fileLocation);

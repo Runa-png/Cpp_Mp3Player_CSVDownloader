@@ -14,6 +14,7 @@
 #include "cppFunctions/checkFileExists/checkFileExists.h"
 #include "colors/colors.h"
 #include "cppFunctions/mergeSort/sortVect.h"
+#include "widgets/stackedWidgets/playlistManagement/functions/createPlaylist/createPlaylistFunction.h"
 
 #include <vector>
 #include <map>
@@ -173,23 +174,21 @@ createPlaylist::createPlaylist() : QWidget() {
 void createPlaylist::createPlaylistButtonPressed() {    
   cout << "Making playlist" << endl;
   cout << "Size of playlist: " << playlist.size() << endl;
+  
+  string playlistName = playlistNameInput->text().toStdString();
+  addResponseData playlistCreateResponse = addSongsToPlaylist(playlist, playlistName);
 
-  for (playlistEntry songStruct : playlist) {
-    song& songClass = songStruct.songData;
-
-    cout << songClass.songName << endl;
-  }
+  cout << playlistCreateResponse.statusCode << " : " << playlistCreateResponse.message << endl;
+  
   affectAllButtonPressed(false); // Remove everything from the playlist, after success
 }
 
 void createPlaylist::affectAllButtonPressed(bool addAll) {
   if (addAll) {
-    cout << "Adding all" << endl;
     for (songItem*& songWidgetClass : displayedWidgets) {
       songWidgetClass->guaranteedOptionPress(true);
     }
   } else {
-    cout << "Removing all" << endl;
     for (songItem*& songWidgetClass : displayedWidgets) {
       songWidgetClass->guaranteedOptionPress(false);
     }
@@ -198,8 +197,6 @@ void createPlaylist::affectAllButtonPressed(bool addAll) {
 
 void createPlaylist::dropDownChanged() {
   sortVector sortVectorClass = sortVector(songVector, convertKey(playlistFilterOptions->currentText().toStdString()));
-  
-  cout << "Dropdown Option Changed" << endl;
 
   songVector = sortVectorClass.start();
 
@@ -214,8 +211,6 @@ string createPlaylist::convertKey(string userFriendlyKey) {
 }
 
 void createPlaylist::searchSongs() {
-  cout << "searching songs" << endl;
-
   sqlite3WrapperObject.execute("SELECT * FROM songs");
   
   vector<song> songDataVector;
@@ -250,8 +245,6 @@ void createPlaylist::writeWidgets() {
 }
 
 void createPlaylist::changePlaylist(song songItem, string option) {
-  cout << songItem.id << " : " << option << " : " << songItem.fileLocation << endl;
-
   if (option == "add") {
     playlist.push_back({songItem.id, songItem});
   } else {
