@@ -39,18 +39,16 @@ addResponseData addSongsToPlaylist(vector<playlistEntry> playlistVector, string 
     id = stoi(mapObj.at("id"));
   }
 
+  // An ID was failed to assign in the playlistIDs table
   if (id < 0) {
     return {4, "Was not able to provide your playlist an ID"};
   }
   
   // Add each song to playlists
-  cout << endl;
   for (playlistEntry playlistEntryObj : playlistVector) {
     song& songClass = playlistEntryObj.songData;
-
-    cout << songClass.songName << " : " << id << endl;
+    sqlite3WrapperObject.execute("INSERT INTO playlists (playlist, fileLocation) VALUES (?,?)", to_string(id), songClass.fileLocation);
   }
-  cout << endl;
 
   return {0, "Success!"};
 }

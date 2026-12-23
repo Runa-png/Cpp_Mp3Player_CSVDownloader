@@ -18,6 +18,8 @@
 struct playlistEntry;
 class songItem; // forward declaration
 class createPlaylist : public QWidget {
+  Q_OBJECT
+  
   public:
     createPlaylist();
     void searchSongs();
@@ -49,6 +51,9 @@ class createPlaylist : public QWidget {
 
     // The songs actually selected to be added to the playlist
     std::vector<playlistEntry> playlist;
+
+  signals:
+    void PLAYLISTCREATED();
 
   protected:
     void showEvent(QShowEvent* event);

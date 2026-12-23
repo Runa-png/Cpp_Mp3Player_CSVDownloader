@@ -178,9 +178,15 @@ void createPlaylist::createPlaylistButtonPressed() {
   string playlistName = playlistNameInput->text().toStdString();
   addResponseData playlistCreateResponse = addSongsToPlaylist(playlist, playlistName);
 
-  cout << playlistCreateResponse.statusCode << " : " << playlistCreateResponse.message << endl;
+  string concatErrorMessage = to_string(playlistCreateResponse.statusCode) + " : " + playlistCreateResponse.message;
+  cout << concatErrorMessage << endl;
   
-  affectAllButtonPressed(false); // Remove everything from the playlist, after success
+  if (playlistCreateResponse.statusCode > 0) {
+    playlistNameInput->setText(QString::fromStdString(concatErrorMessage));
+  } else {
+    affectAllButtonPressed(false); // Remove everything from the playlist, after success
+    emit PLAYLISTCREATED();
+  }
 }
 
 void createPlaylist::affectAllButtonPressed(bool addAll) {

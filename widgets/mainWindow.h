@@ -1,32 +1,16 @@
+#pragma once
+
 #include <QWidget>
 #include <QStackedWidget>
 
-// Forward declarations
-class middleRightWidget;
+#include "widgets/mainWindowWidgets/bottomWidget/bottomWidget.h"
+#include "widgets/mainWindowWidgets/topWidget/topWidget.h"
+#include "widgets/mainWindowWidgets/middleWidget/left/middleLeftWidget.h"
+#include "widgets/mainWindowWidgets/middleWidget/right/middleRightWidget.h"
 
 class mainWindow : public QWidget {
   public:
     middleRightWidget* middleRightWindowWidget;  
     mainWindow();
-};
-
-class topWidget : public QWidget {
-  public:
-    topWidget(middleRightWidget* middleRightWidgetPointer);
-};
-
-class middleLeftWidget : public QWidget {
-  public:
-    middleLeftWidget();
-};
-
-class middleRightWidget : public QWidget {
-  public:
-    middleRightWidget();
-    QStackedWidget* stackedWidget;
-};
-
-class bottomWidget : public QWidget {
-  public:
-    bottomWidget();
+    middleLeftWidget* middleLeftWindowWidget;
 };
